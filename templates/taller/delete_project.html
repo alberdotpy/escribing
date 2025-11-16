@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Proyecto - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 600px;">
+    <div class="card" style="border: 2px solid var(--danger-color);">
+        <div class="card-header" style="background: var(--danger-color); color: white;">
+            <h2 style="margin: 0;">⚠️ Eliminar Proyecto</h2>
+        </div>
+        <div class="card-body">
+            <div style="background: #fee; border-left: 4px solid var(--danger-color); padding: 1rem; margin-bottom: 1.5rem; border-radius: 4px;">
+                <p style="margin: 0; color: #c00; font-weight: 500;">
+                    <strong>¡Advertencia!</strong> Esta acción no se puede deshacer.
+                </p>
+            </div>
+
+            <p style="font-size: 1.1rem; margin-bottom: 1rem;">
+                ¿Estás seguro de que quieres eliminar el proyecto <strong>"{{ project.title }}"</strong>?
+            </p>
+
+            <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <p style="margin: 0 0 0.5rem 0; color: var(--text-secondary); font-size: 0.875rem;">
+                    <strong>Se eliminarán permanentemente:</strong>
+                </p>
+                <ul style="margin: 0; padding-left: 1.5rem; color: var(--text-secondary);">
+                    <li>{{ project.sections.count }} sección(es)</li>
+                    <li>{{ project.characters.count }} personaje(s)</li>
+                    <li>{{ project.collaboration_set.count }} colaboración(es)</li>
+                    <li>Todo el contenido y datos de autoría</li>
+                </ul>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn" style="flex: 1; background: var(--danger-color); color: white; border: none;" onmouseover="this.style.background='#c00'" onmouseout="this.style.background='var(--danger-color)'">
+                        🗑️ Sí, Eliminar Proyecto
+                    </button>
+                    <a href="{% url 'taller:edit' project.id %}" class="btn btn-outline" style="flex: 1;">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

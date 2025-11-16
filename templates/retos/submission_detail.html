@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ submission.title }} - Retos{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 900px;">
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'retos:list' %}" style="color: var(--text-secondary);">Retos</a>
+        <span style="color: var(--text-secondary); margin: 0 0.5rem;">/</span>
+        <a href="{% url 'retos:detail' submission.challenge.id %}" style="color: var(--text-secondary);">{{ submission.challenge.title }}</a>
+        <span style="color: var(--text-secondary); margin: 0 0.5rem;">/</span>
+        <span style="color: var(--text-primary);">{{ submission.title }}</span>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h1 style="margin: 0;">{{ submission.title }}</h1>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    {% if submission.author.profile_avatar %}
+                        <img src="{{ submission.author.profile_avatar.url }}" alt="{{ submission.author.username }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                    {% else %}
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                            {{ submission.author.username.0|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <div style="font-weight: 500; color: var(--text-primary);">{{ submission.author.username }}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ submission.created_at|timesince }} atrás</div>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <form method="post" action="{% url 'retos:vote' submission.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn {% if user in submission.votes.all %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.75rem 1.5rem;">
+                            {% if user in submission.votes.all %}❤️{% else %}🤍{% endif %} {{ submission.total_votes }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div style="background: var(--bg-secondary); padding: 0.5rem 1rem; border-radius: 8px; margin-bottom: 2rem; display: inline-block; border: 1px solid var(--border-color);">
+                <strong style="color: var(--text-primary);">Reto:</strong> <a href="{% url 'retos:detail' submission.challenge.id %}" style="color: var(--primary-color);">{{ submission.challenge.title }}</a>
+            </div>
+
+            <div style="font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem; color: var(--text-primary);">
+                {{ submission.content|safe }}
+            </div>
+
+            {% if submission.updated_at != submission.created_at %}
+            <p style="font-size: 0.875rem; color: var(--text-secondary); font-style: italic;">
+                Última edición: {{ submission.updated_at|timesince }} atrás
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Comentarios -->
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header">
+            <h3 style="margin: 0;">Comentarios ({{ comments.count }})</h3>
+        </div>
+        <div class="card-body">
+            {% if comments %}
+                {% for comment in comments %}
+                <div style="padding: 1rem; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 1rem; border: 1px solid var(--border-color);">
+                    <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                        {% if comment.author.profile_avatar %}
+                            <img src="{{ comment.author.profile_avatar.url }}" alt="{{ comment.author.username }}" style="width: 32px; height: 32px; border-radius: 50%; margin-right: 0.75rem; object-fit: cover;">
+                        {% else %}
+                            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--secondary-color); color: white; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; font-weight: bold; font-size: 0.875rem;">
+                                {{ comment.author.username.0|upper }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <strong style="color: var(--text-primary);">{{ comment.author.username }}</strong>
+                            <span style="font-size: 0.875rem; color: var(--text-secondary); margin-left: 0.5rem;">{{ comment.created_at|timesince }} atrás</span>
+                        </div>
+                    </div>
+                    <p style="margin: 0; color: var(--text-primary);">{{ comment.content }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: var(--text-secondary); padding: 2rem;">No hay comentarios aún. ¡Sé el primero en comentar!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

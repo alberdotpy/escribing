@@ -1,0 +1,556 @@
+{% extends 'base.html' %}
+
+{% block title %}Perfil - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    <div class="container">
+        {% if user.profile_avatar %}
+            <img src="{{ user.profile_avatar.url }}" alt="{{ user.get_full_name }}" class="profile-avatar-large">
+        {% else %}
+            <div class="profile-avatar-large" style="background: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--primary-color);">
+                {{ user.username.0|upper }}
+            </div>
+        {% endif %}
+        <h1 style="margin-bottom: 0.5rem;">{{ user.get_full_name }}</h1>
+        <p style="opacity: 0.95;">@{{ user.username }}</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 2rem 0;">
+    <!-- Estadísticas Generales -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="card" style="text-align: center; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; font-weight: bold; color: white;">{{ total_challenges_created }}</div>
+                <div style="color: rgba(255,255,255,0.9); margin-top: 0.5rem;">Retos Creados</div>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: center; background: linear-gradient(135deg, #10b981, #059669);">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; font-weight: bold; color: white;">{{ total_submissions }}</div>
+                <div style="color: rgba(255,255,255,0.9); margin-top: 0.5rem;">Participaciones</div>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: center; background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; font-weight: bold; color: white;">{{ total_submissions_received }}</div>
+                <div style="color: rgba(255,255,255,0.9); margin-top: 0.5rem;">Participaciones Recibidas</div>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: center; background: linear-gradient(135deg, #ec4899, #db2777);">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; font-weight: bold; color: white;">{{ total_votes_received }}</div>
+                <div style="color: rgba(255,255,255,0.9); margin-top: 0.5rem;">Votos Recibidos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs de Navegación -->
+    <div style="margin-bottom: 2rem;">
+        <div style="display: flex; gap: 1rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0; flex-wrap: wrap;">
+            <button class="tab-btn active" onclick="showTab('info')" id="tab-info">
+                👤 Información
+            </button>
+            <button class="tab-btn" onclick="showTab('challenges')" id="tab-challenges">
+                🎯 Mis Retos ({{ total_challenges_created }})
+            </button>
+            <button class="tab-btn" onclick="showTab('submissions')" id="tab-submissions">
+                📝 Mis Participaciones ({{ total_submissions }})
+            </button>
+            <button class="tab-btn" onclick="showTab('friends')" id="tab-friends">
+                👥 Amigos ({{ total_following }})
+            </button>
+            <button class="tab-btn" onclick="showTab('stats')" id="tab-stats">
+                📊 Estadísticas
+            </button>
+        </div>
+    </div>
+
+    <!-- Tab: Información del Perfil -->
+    <div id="content-info" class="tab-content active">
+        <div class="profile-info">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 style="margin: 0;">Información del Perfil</h2>
+                <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary">Editar Perfil</a>
+            </div>
+
+            <div class="profile-field">
+                <div class="profile-field-label">Email</div>
+                <div class="profile-field-value">{{ user.email }}</div>
+            </div>
+
+            <div class="profile-field">
+                <div class="profile-field-label">Nombre de Usuario</div>
+                <div class="profile-field-value">{{ user.username }}</div>
+            </div>
+
+            {% if user.first_name or user.last_name %}
+            <div class="profile-field">
+                <div class="profile-field-label">Nombre Completo</div>
+                <div class="profile-field-value">{{ user.get_full_name }}</div>
+            </div>
+            {% endif %}
+
+            {% if user.birth_date %}
+            <div class="profile-field">
+                <div class="profile-field-label">Fecha de Nacimiento</div>
+                <div class="profile-field-value">{{ user.birth_date|date:"d/m/Y" }}</div>
+            </div>
+            {% endif %}
+
+            {% if user.country %}
+            <div class="profile-field">
+                <div class="profile-field-label">País</div>
+                <div class="profile-field-value">{{ user.country }}</div>
+            </div>
+            {% endif %}
+
+            {% if user.city %}
+            <div class="profile-field">
+                <div class="profile-field-label">Ciudad</div>
+                <div class="profile-field-value">{{ user.city }}</div>
+            </div>
+            {% endif %}
+
+            {% if user.language %}
+            <div class="profile-field">
+                <div class="profile-field-label">Idioma</div>
+                <div class="profile-field-value">{{ user.get_language_display|default:user.language }}</div>
+            </div>
+            {% endif %}
+
+            {% if user.phone_number %}
+            <div class="profile-field">
+                <div class="profile-field-label">Teléfono</div>
+                <div class="profile-field-value">{{ user.phone_number }}</div>
+            </div>
+            {% endif %}
+
+            {% if user.bio %}
+            <div class="profile-field">
+                <div class="profile-field-label">Biografía</div>
+                <div class="profile-field-value">{{ user.bio }}</div>
+            </div>
+            {% endif %}
+
+            <div class="profile-field">
+                <div class="profile-field-label">Miembro Desde</div>
+                <div class="profile-field-value">{{ user.date_joined|date:"d/m/Y" }}</div>
+            </div>
+
+            {% if user.last_login %}
+            <div class="profile-field">
+                <div class="profile-field-label">Último Acceso</div>
+                <div class="profile-field-value">{{ user.last_login|date:"d/m/Y H:i" }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tab: Mis Retos -->
+    <div id="content-challenges" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h2 style="margin: 0;">🎯 Retos que he Creado</h2>
+            </div>
+            <div class="card-body">
+                {% if created_challenges %}
+                    <div style="display: grid; gap: 1rem;">
+                        {% for challenge in created_challenges %}
+                        <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; transition: all 0.3s;" onmouseover="this.style.borderColor='var(--primary-color)'; this.style.boxShadow='0 4px 12px rgba(99, 102, 241, 0.1)'" onmouseout="this.style.borderColor='var(--border-color)'; this.style.boxShadow='none'">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                                <div style="flex: 1;">
+                                    <h3 style="margin: 0 0 0.5rem 0;">
+                                        <a href="{% url 'retos:detail' challenge.id %}" style="color: var(--text-color); text-decoration: none;">
+                                            {{ challenge.title }}
+                                        </a>
+                                    </h3>
+                                    <p style="color: var(--gray); margin: 0;">{{ challenge.description|truncatewords:20 }}</p>
+                                </div>
+                                <span class="badge" style="background:
+                                    {% if challenge.difficulty == 'facil' %}var(--success-color)
+                                    {% elif challenge.difficulty == 'medio' %}var(--warning-color)
+                                    {% else %}var(--danger-color){% endif %};
+                                    color: white; padding: 0.5rem 1rem; border-radius: 12px; white-space: nowrap;">
+                                    {{ challenge.get_difficulty_display }}
+                                </span>
+                            </div>
+
+                            <!-- Categorías y Tags -->
+                            {% if challenge.categories.all or challenge.tags.all %}
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                                {% for category in challenge.categories.all %}
+                                <span class="badge" style="background: {{ category.color }}; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem;">
+                                    {{ category.name }}
+                                </span>
+                                {% endfor %}
+                                {% for tag in challenge.tags.all %}
+                                <span class="badge" style="background: var(--bg-color); color: var(--text-color); padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; border: 1px solid var(--border-color);">
+                                    #{{ tag.name }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div style="display: flex; gap: 2rem; font-size: 0.875rem; color: var(--gray);">
+                                <span>📅 {{ challenge.created_at|date:"d/m/Y" }}</span>
+                                <span>📝 {{ challenge.total_submissions }} participaciones</span>
+                                {% if challenge.word_limit %}
+                                <span>📊 {{ challenge.word_limit }} palabras</span>
+                                {% endif %}
+                            </div>
+
+                            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                                <a href="{% url 'retos:detail' challenge.id %}" class="btn btn-primary" style="flex: 1;">Ver Reto</a>
+                                <a href="{% url 'retos:edit' challenge.id %}" class="btn btn-outline" style="border-color: var(--warning-color); color: var(--warning-color);">✏️ Editar</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if total_challenges_created > 10 %}
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <p style="color: var(--gray);">Mostrando los últimos 10 retos de {{ total_challenges_created }} totales</p>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div style="text-align: center; padding: 3rem;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🎯</div>
+                        <h3>No has creado ningún reto aún</h3>
+                        <p style="color: var(--gray); margin: 1rem 0 2rem 0;">¡Crea tu primer reto y desafía a la comunidad!</p>
+                        <a href="{% url 'retos:create' %}" class="btn btn-primary">Crear Reto</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: Mis Participaciones -->
+    <div id="content-submissions" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h2 style="margin: 0;">📝 Mis Participaciones en Retos</h2>
+            </div>
+            <div class="card-body">
+                {% if user_submissions %}
+                    <div style="display: grid; gap: 1rem;">
+                        {% for submission in user_submissions %}
+                        <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; transition: all 0.3s;" onmouseover="this.style.borderColor='var(--secondary-color)'; this.style.boxShadow='0 4px 12px rgba(139, 92, 246, 0.1)'" onmouseout="this.style.borderColor='var(--border-color)'; this.style.boxShadow='none'">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                                <div style="flex: 1;">
+                                    <h3 style="margin: 0 0 0.5rem 0;">
+                                        <a href="{% url 'retos:submission_detail' submission.id %}" style="color: var(--text-color); text-decoration: none;">
+                                            {{ submission.title }}
+                                        </a>
+                                    </h3>
+                                    <p style="color: var(--gray); margin: 0; font-size: 0.875rem;">
+                                        Reto: <a href="{% url 'retos:detail' submission.challenge.id %}" style="color: var(--primary-color);">{{ submission.challenge.title }}</a>
+                                    </p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--secondary-color);">
+                                        {{ submission.total_votes }}
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--gray);">votos</div>
+                                </div>
+                            </div>
+
+                            <div style="color: var(--gray); margin-bottom: 1rem; font-size: 0.875rem;">
+                                {{ submission.content|truncatewords:30|striptags }}
+                            </div>
+
+                            <div style="display: flex; gap: 2rem; font-size: 0.875rem; color: var(--gray); margin-bottom: 1rem;">
+                                <span>📅 {{ submission.submitted_at|date:"d/m/Y" }}</span>
+                                <span>💬 {{ submission.comments.count }} comentarios</span>
+                            </div>
+
+                            <a href="{% url 'retos:submission_detail' submission.id %}" class="btn btn-primary btn-block">Ver Participación</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if total_submissions > 10 %}
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <p style="color: var(--gray);">Mostrando las últimas 10 participaciones de {{ total_submissions }} totales</p>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div style="text-align: center; padding: 3rem;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">📝</div>
+                        <h3>No has participado en ningún reto aún</h3>
+                        <p style="color: var(--gray); margin: 1rem 0 2rem 0;">¡Explora los retos disponibles y comparte tu creatividad!</p>
+                        <a href="{% url 'retos:list' %}" class="btn btn-primary">Ver Retos</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Tab: Amigos -->
+    <div id="content-friends" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h2 style="margin: 0;">👥 Mis Amigos y Seguimientos</h2>
+            </div>
+            <div class="card-body">
+                <!-- Estadísticas de seguimiento -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 8px; color: white;">
+                        <div style="font-size: 2.5rem; font-weight: bold;">{{ total_following }}</div>
+                        <div style="opacity: 0.9; margin-top: 0.5rem;">Siguiendo</div>
+                    </div>
+                    <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, var(--success-color), var(--primary-color)); border-radius: 8px; color: white;">
+                        <div style="font-size: 2.5rem; font-weight: bold;">{{ total_followers }}</div>
+                        <div style="opacity: 0.9; margin-top: 0.5rem;">Seguidores</div>
+                    </div>
+                </div>
+
+                <!-- Filtros de ordenamiento -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <h3 style="margin: 0;">Usuarios que Sigo</h3>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <a href="?sort=recent" class="btn {% if sort_by == 'recent' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                            🕒 Más Recientes
+                        </a>
+                        <a href="?sort=oldest" class="btn {% if sort_by == 'oldest' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                            📅 Más Antiguos
+                        </a>
+                        <a href="?sort=username" class="btn {% if sort_by == 'username' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                            🔤 Por Usuario
+                        </a>
+                        <a href="?sort=city" class="btn {% if sort_by == 'city' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                            🌍 Por Ciudad
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Lista de amigos -->
+                {% if following %}
+                    <div style="display: grid; gap: 1rem;">
+                        {% for follow in following %}
+                        <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; background: var(--bg-secondary); transition: all 0.3s;" onmouseover="this.style.borderColor='var(--primary-color)'; this.style.boxShadow='0 4px 12px rgba(124, 58, 237, 0.1)'" onmouseout="this.style.borderColor='var(--border-color)'; this.style.boxShadow='none'">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+                                <!-- Info del usuario -->
+                                <div style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 200px;">
+                                    {% if follow.following.profile_avatar %}
+                                        <img src="{{ follow.following.profile_avatar.url }}" alt="{{ follow.following.username }}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                                    {% else %}
+                                        <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.25rem;">
+                                            {{ follow.following.username.0|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600; font-size: 1.1rem; color: var(--text-primary); margin-bottom: 0.25rem;">
+                                            {{ follow.following.get_full_name }}
+                                        </div>
+                                        <div style="color: var(--text-secondary); font-size: 0.875rem;">
+                                            @{{ follow.following.username }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Información adicional -->
+                                <div style="display: flex; gap: 2rem; flex-wrap: wrap; align-items: center;">
+                                    {% if follow.following.city %}
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <span style="font-size: 1.25rem;">🌍</span>
+                                        <div>
+                                            <div style="font-size: 0.75rem; color: var(--text-tertiary); text-transform: uppercase;">Ciudad</div>
+                                            <div style="font-weight: 500; color: var(--text-primary);">{{ follow.following.city }}</div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <span style="font-size: 1.25rem;">📅</span>
+                                        <div>
+                                            <div style="font-size: 0.75rem; color: var(--text-tertiary); text-transform: uppercase;">Amigos desde</div>
+                                            <div style="font-weight: 500; color: var(--text-primary);">{{ follow.created_at|date:"d/m/Y" }}</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Botón dejar de seguir -->
+                                    <form method="post" action="{% url 'accounts:unfollow' follow.following.id %}" style="margin: 0;" onsubmit="return confirm('¿Estás seguro de que quieres dejar de seguir a {{ follow.following.username }}?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.875rem; border-color: var(--danger-color); color: var(--danger-color);" onmouseover="this.style.background='var(--danger-color)'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='var(--danger-color)';">
+                                            ❌ Dejar de Seguir
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Bio si existe -->
+                            {% if follow.following.bio %}
+                            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                <p style="margin: 0; color: var(--text-secondary); font-size: 0.9rem; font-style: italic;">
+                                    "{{ follow.following.bio|truncatewords:30 }}"
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 3rem;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">👥</div>
+                        <h3 style="color: var(--text-primary);">No sigues a ningún usuario aún</h3>
+                        <p style="color: var(--text-secondary); margin: 1rem 0 2rem 0;">¡Explora la Plaza Central y conecta con otros escritores!</p>
+                        <a href="{% url 'plaza:feed' %}" class="btn btn-primary">Ir a Plaza Central</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Tab: Estadísticas -->
+    <div id="content-stats" class="tab-content">
+        <div style="display: grid; gap: 2rem;">
+            <!-- Estadísticas de Retos Creados -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 style="margin: 0;">📊 Estadísticas de Retos Creados</h2>
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                        <div style="text-align: center; padding: 1.5rem; background: var(--bg-color); border-radius: 8px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--success-color);">{{ challenges_by_difficulty.facil }}</div>
+                            <div style="color: var(--gray); margin-top: 0.5rem;">Retos Fáciles</div>
+                        </div>
+                        <div style="text-align: center; padding: 1.5rem; background: var(--bg-color); border-radius: 8px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--warning-color);">{{ challenges_by_difficulty.medio }}</div>
+                            <div style="color: var(--gray); margin-top: 0.5rem;">Retos Medios</div>
+                        </div>
+                        <div style="text-align: center; padding: 1.5rem; background: var(--bg-color); border-radius: 8px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--danger-color);">{{ challenges_by_difficulty.dificil }}</div>
+                            <div style="color: var(--gray); margin-top: 0.5rem;">Retos Difíciles</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categorías Más Usadas -->
+            {% if top_categories %}
+            <div class="card">
+                <div class="card-header">
+                    <h2 style="margin: 0;">🏷️ Categorías Más Usadas en Mis Retos</h2>
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; gap: 1rem;">
+                        {% for category_name, count in top_categories %}
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="flex: 1; background: var(--bg-color); border-radius: 8px; overflow: hidden;">
+                                <div style="background: var(--primary-color); height: 40px; width: {% widthratio count top_categories.0.1 100 %}%; min-width: 60px; display: flex; align-items: center; padding: 0 1rem; color: white; font-weight: 500; transition: width 0.3s;">
+                                    {{ category_name }}
+                                </div>
+                            </div>
+                            <div style="font-weight: bold; color: var(--primary-color); min-width: 40px; text-align: right;">
+                                {{ count }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Resumen General -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 style="margin: 0;">📈 Resumen de Actividad</h2>
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; gap: 1rem;">
+                        <div style="display: flex; justify-content: space-between; padding: 1rem; background: var(--bg-color); border-radius: 8px;">
+                            <span style="font-weight: 500;">Total de Retos Creados</span>
+                            <span style="font-weight: bold; color: var(--primary-color);">{{ total_challenges_created }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 1rem; background: var(--bg-color); border-radius: 8px;">
+                            <span style="font-weight: 500;">Total de Participaciones Enviadas</span>
+                            <span style="font-weight: bold; color: var(--success-color);">{{ total_submissions }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 1rem; background: var(--bg-color); border-radius: 8px;">
+                            <span style="font-weight: 500;">Participaciones Recibidas en Mis Retos</span>
+                            <span style="font-weight: bold; color: var(--warning-color);">{{ total_submissions_received }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 1rem; background: var(--bg-color); border-radius: 8px;">
+                            <span style="font-weight: 500;">Votos Recibidos en Mis Participaciones</span>
+                            <span style="font-weight: bold; color: var(--secondary-color);">{{ total_votes_received }}</span>
+                        </div>
+                        {% if total_submissions > 0 %}
+                        <div style="display: flex; justify-content: space-between; padding: 1rem; background: var(--bg-color); border-radius: 8px;">
+                            <span style="font-weight: 500;">Promedio de Votos por Participación</span>
+                            <span style="font-weight: bold; color: var(--primary-color);">{% widthratio total_votes_received total_submissions 1 %}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    color: var(--gray);
+    font-size: 1rem;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+}
+
+.tab-btn:hover {
+    color: var(--primary-color);
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<script>
+function showTab(tabName) {
+    // Ocultar todos los contenidos
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+
+    // Desactivar todos los botones
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    // Mostrar el contenido seleccionado
+    document.getElementById('content-' + tabName).classList.add('active');
+
+    // Activar el botón seleccionado
+    document.getElementById('tab-' + tabName).classList.add('active');
+}
+</script>
+
+{% endblock %}

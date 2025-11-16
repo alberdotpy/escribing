@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}Retos de Escritura - Escribing{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>🎯 Retos de Escritura</h1>
+        <a href="{% url 'retos:create' %}" class="btn btn-primary">Crear Reto</a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-body">
+            <h3 style="margin: 0 0 1rem 0;">Filtrar por:</h3>
+
+            <!-- Categorías -->
+            <div style="margin-bottom: 1.5rem;">
+                <strong style="display: block; margin-bottom: 0.5rem;">Categorías:</strong>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                    <a href="{% url 'retos:list' %}" class="badge" style="background: {% if not selected_category %}var(--primary-color){% else %}var(--gray){% endif %}; color: white; padding: 0.5rem 1rem; border-radius: 20px; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        Todas
+                    </a>
+                    {% for category in all_categories %}
+                    <a href="?category={{ category.id }}" class="badge" style="background: {% if selected_category == category.id|stringformat:'s' %}{{ category.color }}{% else %}var(--gray){% endif %}; color: white; padding: 0.5rem 1rem; border-radius: 20px; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        {{ category.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Tags -->
+            {% if all_tags %}
+            <div>
+                <strong style="display: block; margin-bottom: 0.5rem;">Etiquetas:</strong>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                    {% for tag in all_tags %}
+                    <a href="?tag={{ tag.id }}" class="badge" style="background: {% if selected_tag == tag.id|stringformat:'s' %}var(--secondary-color){% else %}var(--bg-color){% endif %}; color: {% if selected_tag == tag.id|stringformat:'s' %}white{% else %}var(--text-color){% endif %}; padding: 0.5rem 1rem; border-radius: 20px; text-decoration: none; border: 1px solid var(--border-color); transition: all 0.2s;" onmouseover="this.style.background='var(--secondary-color)'; this.style.color='white'" onmouseout="if('{{ selected_tag }}' != '{{ tag.id }}') { this.style.background='var(--bg-color)'; this.style.color='var(--text-color)'; }">
+                        #{{ tag.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Retos Oficiales -->
+    {% if official_challenges %}
+    <div style="margin-bottom: 3rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+            <h2 style="margin: 0;">⭐ Retos Oficiales</h2>
+            <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.875rem;">
+                {{ official_challenges.count }} reto{{ official_challenges.count|pluralize }}
+            </span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+            {% for challenge in official_challenges %}
+            <div class="card" style="border: 2px solid transparent; background: linear-gradient(var(--bg-primary), var(--bg-primary)) padding-box, linear-gradient(135deg, #667eea 0%, #764ba2 100%) border-box; box-shadow: 0 4px 6px rgba(102, 126, 234, 0.1);">
+                <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <h3 style="margin: 0; flex: 1;">{{ challenge.title }}</h3>
+                        <span class="badge" style="background: rgba(255, 255, 255, 0.2); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; margin-left: 0.5rem;">
+                            ⭐ OFICIAL
+                        </span>
+                    </div>
+                    <span class="badge" style="background: rgba(255, 255, 255, 0.3); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.875rem; margin-top: 0.5rem; display: inline-block;">
+                        {{ challenge.get_difficulty_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">{{ challenge.description|truncatewords:20 }}</p>
+
+                    <!-- Categorías -->
+                    {% if challenge.categories.all %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                        {% for category in challenge.categories.all %}
+                        <span class="badge" style="background: {{ category.color }}; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem;">
+                            {{ category.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Tags -->
+                    {% if challenge.tags.all %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                        {% for tag in challenge.tags.all %}
+                        <span class="badge" style="background: var(--bg-secondary); color: var(--text-primary); padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; border: 1px solid var(--border-color);">
+                            #{{ tag.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.875rem; color: var(--text-secondary);">
+                        <span>👤 {{ challenge.created_by.username }}</span>
+                        <span>📝 {{ challenge.total_submissions }} participaciones</span>
+                    </div>
+
+                    {% if challenge.word_limit %}
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        📊 Límite: {{ challenge.word_limit }} palabras
+                    </p>
+                    {% endif %}
+
+                    {% if challenge.deadline %}
+                    <p style="font-size: 0.875rem; margin-bottom: 1rem; color: {% if challenge.is_expired %}var(--danger-color){% else %}var(--success-color){% endif %};">
+                        ⏰ {% if challenge.is_expired %}Expirado{% else %}Termina en {{ challenge.deadline|timeuntil }}{% endif %}
+                    </p>
+                    {% endif %}
+
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{% url 'retos:detail' challenge.id %}" class="btn" style="flex: 1; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">Ver Reto</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Retos de la Comunidad -->
+    {% if community_challenges %}
+    <div style="margin-bottom: 3rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+            <h2 style="margin: 0;">👥 Retos de la Comunidad</h2>
+            <span class="badge" style="background: var(--primary-color); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.875rem;">
+                {{ community_challenges.count }} reto{{ community_challenges.count|pluralize }}
+            </span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+            {% for challenge in community_challenges %}
+            <div class="card">
+                <div class="card-header">
+                    <h3 style="margin: 0;">{{ challenge.title }}</h3>
+                    <span class="badge" style="background:
+                        {% if challenge.difficulty == 'facil' %}var(--success-color)
+                        {% elif challenge.difficulty == 'medio' %}var(--warning-color)
+                        {% else %}var(--danger-color){% endif %};
+                        color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.875rem; margin-top: 0.5rem; display: inline-block;">
+                        {{ challenge.get_difficulty_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">{{ challenge.description|truncatewords:20 }}</p>
+
+                    <!-- Categorías -->
+                    {% if challenge.categories.all %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                        {% for category in challenge.categories.all %}
+                        <span class="badge" style="background: {{ category.color }}; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem;">
+                            {{ category.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Tags -->
+                    {% if challenge.tags.all %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                        {% for tag in challenge.tags.all %}
+                        <span class="badge" style="background: var(--bg-secondary); color: var(--text-primary); padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; border: 1px solid var(--border-color);">
+                            #{{ tag.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.875rem; color: var(--text-secondary);">
+                        <span>👤 {{ challenge.created_by.username }}</span>
+                        <span>📝 {{ challenge.total_submissions }} participaciones</span>
+                    </div>
+
+                    {% if challenge.word_limit %}
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        📊 Límite: {{ challenge.word_limit }} palabras
+                    </p>
+                    {% endif %}
+
+                    {% if challenge.deadline %}
+                    <p style="font-size: 0.875rem; margin-bottom: 1rem; color: {% if challenge.is_expired %}var(--danger-color){% else %}var(--success-color){% endif %};">
+                        ⏰ {% if challenge.is_expired %}Expirado{% else %}Termina en {{ challenge.deadline|timeuntil }}{% endif %}
+                    </p>
+                    {% endif %}
+
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{% url 'retos:detail' challenge.id %}" class="btn btn-primary" style="flex: 1;">Ver Reto</a>
+                        {% if challenge.created_by == user %}
+                        <a href="{% url 'retos:edit' challenge.id %}" class="btn btn-outline" style="padding: 0.75rem 1rem; border-color: var(--warning-color); color: var(--warning-color);" title="Editar reto">
+                            ✏️
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Mensaje cuando no hay retos -->
+    {% if not official_challenges and not community_challenges %}
+        <div class="card">
+            <div class="card-body" style="text-align: center; padding: 3rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🎯</div>
+                <h2>No hay retos disponibles</h2>
+                <p style="color: var(--gray); margin: 1rem 0 2rem 0;">¡Sé el primero en crear un reto de escritura!</p>
+                <a href="{% url 'retos:create' %}" class="btn btn-primary">Crear Primer Reto</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

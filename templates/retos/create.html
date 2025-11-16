@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear Reto - Escribing{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 800px;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Crear Nuevo Reto de Escritura</h2>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.95;">Desafía a la comunidad con un reto creativo</p>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="title">Título del Reto</label>
+                    <input type="text" name="title" id="title" class="form-control" placeholder="Ej: Escribe un cuento de terror" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Descripción</label>
+                    <textarea name="description" id="description" class="form-control" rows="3" placeholder="Describe brevemente el reto..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prompt">Consigna</label>
+                    <textarea name="prompt" id="prompt" class="form-control" rows="5" placeholder="Instrucciones detalladas del reto..." required></textarea>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="form-group">
+                        <label for="difficulty">Dificultad</label>
+                        <select name="difficulty" id="difficulty" class="form-control">
+                            <option value="facil">Fácil</option>
+                            <option value="medio" selected>Medio</option>
+                            <option value="dificil">Difícil</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="word_limit">Límite de Palabras (opcional)</label>
+                        <input type="number" name="word_limit" id="word_limit" class="form-control" placeholder="Ej: 500">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="categories">Categorías</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; padding: 1rem; background: var(--bg-color); border-radius: 8px;">
+                        {% for category in categories %}
+                        <label style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem; border-radius: 6px; transition: background 0.2s;" onmouseover="this.style.background='rgba(99, 102, 241, 0.1)'" onmouseout="this.style.background='transparent'">
+                            <input type="checkbox" name="categories" value="{{ category.id }}" style="margin-right: 0.5rem;">
+                            <span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: {{ category.color }}; margin-right: 0.5rem;"></span>
+                            <span>{{ category.name }}</span>
+                        </label>
+                        {% empty %}
+                        <p style="color: var(--gray); margin: 0;">No hay categorías disponibles. <a href="/admin/retos/category/add/" target="_blank">Crear una</a></p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tags">Etiquetas (separadas por comas)</label>
+                    <input type="text" name="tags" id="tags" class="form-control" placeholder="Ej: fantasía, aventura, magia">
+                    <small style="color: var(--gray); display: block; margin-top: 0.25rem;">Escribe las etiquetas separadas por comas. Se crearán automáticamente si no existen.</small>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Crear Reto</button>
+                    <a href="{% url 'retos:list' %}" class="btn btn-outline" style="flex: 1;">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

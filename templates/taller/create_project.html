@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear Proyecto - Taller{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 800px;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Crear Nuevo Proyecto</h2>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.95;">Comienza tu próxima obra maestra</p>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="title">Título del Proyecto</label>
+                    <input type="text" name="title" id="title" class="form-control" placeholder="Ej: Mi Primera Novela" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Descripción</label>
+                    <textarea name="description" id="description" class="form-control" rows="4" placeholder="Describe tu proyecto..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="genre">Género</label>
+                    <select name="genre" id="genre" class="form-control">
+                        <option value="ficcion">Ficción</option>
+                        <option value="no_ficcion">No Ficción</option>
+                        <option value="poesia">Poesía</option>
+                        <option value="teatro">Teatro</option>
+                        <option value="guion">Guión</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" name="is_public" style="margin-right: 0.5rem;">
+                        <span>Hacer este proyecto público</span>
+                    </label>
+                    <small style="color: var(--gray); display: block; margin-top: 0.25rem;">Los proyectos públicos pueden ser vistos por otros usuarios</small>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Crear Proyecto</button>
+                    <a href="{% url 'taller:projects' %}" class="btn btn-outline" style="flex: 1;">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

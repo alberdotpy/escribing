@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Taller de Escritura - Escribing{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>✍️ Taller de Escritura</h1>
+        <a href="{% url 'taller:create' %}" class="btn btn-primary">Nuevo Proyecto</a>
+    </div>
+
+    <!-- Proyectos Propios -->
+    <div style="margin-bottom: 3rem;">
+        <h2 style="margin-bottom: 1.5rem;">📚 Mis Proyectos</h2>
+        {% if owned_projects %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+                {% for project in owned_projects %}
+                <div class="card">
+                    <div class="card-header">
+                        <h3 style="margin: 0;">{{ project.title }}</h3>
+                        <span class="badge" style="background: var(--primary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.875rem; margin-top: 0.5rem; display: inline-block;">
+                            {{ project.get_genre_display }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <p style="color: var(--gray); margin-bottom: 1rem;">{{ project.description|truncatewords:15 }}</p>
+                        
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.875rem; color: var(--gray);">
+                            <span>📄 {{ project.sections.count }} secciones</span>
+                            <span>👥 {{ project.collaborators.count }} colaboradores</span>
+                        </div>
+                        
+                        <div style="font-size: 0.875rem; color: var(--gray); margin-bottom: 1rem;">
+                            Actualizado {{ project.updated_at|timesince }} atrás
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{% url 'taller:detail' project.id %}" class="btn btn-primary" style="flex: 1;">Abrir</a>
+                            <a href="{% url 'taller:edit' project.id %}" class="btn btn-outline">Editar</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body" style="text-align: center; padding: 2rem;">
+                    <p style="color: var(--gray);">No tienes proyectos aún. ¡Crea tu primer proyecto de escritura!</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Proyectos Colaborativos -->
+    <div>
+        <h2 style="margin-bottom: 1.5rem;">🤝 Proyectos Colaborativos</h2>
+        {% if collaborative_projects %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+                {% for project in collaborative_projects %}
+                <div class="card">
+                    <div class="card-header">
+                        <h3 style="margin: 0;">{{ project.title }}</h3>
+                        <span class="badge" style="background: var(--secondary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.875rem; margin-top: 0.5rem; display: inline-block;">
+                            {{ project.get_genre_display }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <p style="color: var(--gray); margin-bottom: 1rem;">{{ project.description|truncatewords:15 }}</p>
+                        
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.875rem; color: var(--gray);">
+                            <span>👤 {{ project.owner.username }}</span>
+                            <span>📄 {{ project.sections.count }} secciones</span>
+                        </div>
+                        
+                        <div style="font-size: 0.875rem; color: var(--gray); margin-bottom: 1rem;">
+                            Actualizado {{ project.updated_at|timesince }} atrás
+                        </div>
+                        
+                        <a href="{% url 'taller:detail' project.id %}" class="btn btn-primary btn-block">Abrir</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body" style="text-align: center; padding: 2rem;">
+                    <p style="color: var(--gray);">No estás colaborando en ningún proyecto aún.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

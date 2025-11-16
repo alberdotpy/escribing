@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Participar en {{ challenge.title }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<style>
+    #editor-container {
+        height: 400px;
+        background: var(--bg-primary);
+        border-radius: 8px;
+    }
+
+    .ql-editor {
+        font-size: 16px;
+        line-height: 1.8;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+    }
+
+    /* Quill toolbar dark mode */
+    .ql-toolbar {
+        background: var(--bg-secondary);
+        border-color: var(--border-color) !important;
+    }
+
+    .ql-container {
+        border-color: var(--border-color) !important;
+        background: var(--bg-primary);
+    }
+
+    /* Quill toolbar buttons dark mode */
+    [data-theme="dark"] .ql-toolbar button,
+    [data-theme="dark"] .ql-toolbar .ql-picker-label {
+        color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .ql-toolbar button:hover,
+    [data-theme="dark"] .ql-toolbar button.ql-active {
+        color: var(--primary-color);
+    }
+
+    [data-theme="dark"] .ql-toolbar button svg,
+    [data-theme="dark"] .ql-toolbar .ql-picker-label svg {
+        stroke: var(--text-primary);
+    }
+
+    [data-theme="dark"] .ql-toolbar button:hover svg,
+    [data-theme="dark"] .ql-toolbar button.ql-active svg {
+        stroke: var(--primary-color);
+    }
+
+    /* Quill dropdown menus dark mode */
+    [data-theme="dark"] .ql-picker-options {
+        background: var(--bg-tertiary);
+        border-color: var(--border-color);
+    }
+
+    [data-theme="dark"] .ql-picker-item {
+        color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .ql-picker-item:hover {
+        background: var(--bg-secondary);
+        color: var(--primary-color);
+    }
+
+    /* Quill stroke colors */
+    [data-theme="dark"] .ql-stroke {
+        stroke: var(--text-primary);
+    }
+
+    [data-theme="dark"] .ql-fill {
+        fill: var(--text-primary);
+    }
+
+    [data-theme="dark"] .ql-toolbar button:hover .ql-stroke,
+    [data-theme="dark"] .ql-toolbar button.ql-active .ql-stroke {
+        stroke: var(--primary-color);
+    }
+
+    [data-theme="dark"] .ql-toolbar button:hover .ql-fill,
+    [data-theme="dark"] .ql-toolbar button.ql-active .ql-fill {
+        fill: var(--primary-color);
+    }
+
+    /* Placeholder text */
+    [data-theme="dark"] .ql-editor.ql-blank::before {
+        color: var(--text-tertiary);
+    }
+
+    /* Consigna box */
+    .consigna-box {
+        background: var(--bg-secondary);
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        border: 1px solid var(--border-color);
+        transition: all var(--transition-slow);
+    }
+
+    .consigna-box h3 {
+        margin: 0 0 1rem 0;
+        color: var(--text-primary);
+    }
+
+    .consigna-box p {
+        white-space: pre-wrap;
+        margin: 0;
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 900px;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Participar en el Reto</h2>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.95;">{{ challenge.title }}</p>
+        </div>
+        <div class="card-body">
+            <!-- Mostrar la consigna -->
+            <div class="consigna-box">
+                <h3>Consigna:</h3>
+                <p>{{ challenge.prompt }}</p>
+                {% if challenge.word_limit %}
+                <p style="margin-top: 1rem; font-weight: 500; color: var(--primary-color);">
+                    📊 Límite: {{ challenge.word_limit }} palabras
+                </p>
+                {% endif %}
+            </div>
+
+            <form method="post" id="submission-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="title">Título de tu Participación</label>
+                    <input type="text" name="title" id="title" class="form-control" placeholder="Dale un título a tu obra" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">Tu Texto</label>
+                    <div id="editor-container"></div>
+                    <textarea name="content" id="content" style="display: none;"></textarea>
+                    <div id="word-count" style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;">
+                        Palabras: <span id="count">0</span>
+                        {% if challenge.word_limit %}
+                        / {{ challenge.word_limit }}
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Enviar Participación</button>
+                    <a href="{% url 'retos:detail' challenge.id %}" class="btn btn-outline" style="flex: 1;">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script>
+    // Inicializar Quill
+    var quill = new Quill('#editor-container', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                [{ 'header': [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline'],
+                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                ['blockquote'],
+                ['clean']
+            ]
+        },
+        placeholder: 'Escribe tu participación aquí...'
+    });
+
+    // Contador de palabras
+    function updateWordCount() {
+        const text = quill.getText().trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        document.getElementById('count').textContent = words;
+        
+        {% if challenge.word_limit %}
+        const limit = {{ challenge.word_limit }};
+        const countElement = document.getElementById('count');
+        if (words > limit) {
+            countElement.style.color = 'var(--danger-color)';
+        } else {
+            countElement.style.color = 'var(--success-color)';
+        }
+        {% endif %}
+    }
+
+    quill.on('text-change', updateWordCount);
+
+    // Al enviar el formulario, copiar el contenido del editor al textarea
+    document.getElementById('submission-form').addEventListener('submit', function(e) {
+        const content = quill.root.innerHTML;
+        document.getElementById('content').value = content;
+        
+        {% if challenge.word_limit %}
+        const text = quill.getText().trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        const limit = {{ challenge.word_limit }};
+        
+        if (words > limit) {
+            e.preventDefault();
+            alert('Tu participación excede el límite de ' + limit + ' palabras. Actualmente tienes ' + words + ' palabras.');
+            return false;
+        }
+        {% endif %}
+    });
+</script>
+{% endblock %}
+

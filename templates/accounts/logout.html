@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Logged Out - Escribing{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="card">
+            <div class="card-header">
+                <h2>Logged Out Successfully</h2>
+            </div>
+            <div class="card-body" style="text-align: center;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">👋</div>
+                <p style="font-size: 1.1rem; margin-bottom: 1.5rem;">
+                    You have been successfully logged out.
+                </p>
+                <p style="color: var(--gray); margin-bottom: 2rem;">
+                    Thank you for using Escribing. We hope to see you again soon!
+                </p>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <a href="{% url 'accounts:login' %}" class="btn btn-primary">Sign In Again</a>
+                    <a href="{% url 'home' %}" class="btn btn-outline">Go to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

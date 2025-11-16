@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Invitar Colaborador - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 600px;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Invitar Colaborador</h2>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.95;">Proyecto: {{ project.title }}</p>
+        </div>
+        <div class="card-body">
+            <form method="post" id="inviteForm">
+                {% csrf_token %}
+
+                {% if friends %}
+                <div class="form-group">
+                    <label for="friend-select">Seleccionar de tus Amigos</label>
+                    <select id="friend-select" class="form-control" style="margin-bottom: 0.5rem;">
+                        <option value="">-- Selecciona un amigo --</option>
+                        {% for friend in friends %}
+                        <option value="{{ friend.username }}">
+                            {{ friend.username }}{% if friend.get_full_name %} ({{ friend.get_full_name }}){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                        💡 Selecciona un amigo de la lista o escribe un nombre de usuario manualmente
+                    </small>
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="username">Nombre de Usuario</label>
+                    <input type="text" name="username" id="username" class="form-control" placeholder="Ingresa el nombre de usuario" required>
+                    {% if not friends %}
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                        💡 Sigue a otros usuarios en la Plaza Central para verlos aquí
+                    </small>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Rol</label>
+                    <select name="role" id="role" class="form-control">
+                        <option value="escritor">Escritor</option>
+                        <option value="editor">Editor</option>
+                        <option value="revisor">Revisor</option>
+                    </select>
+                    <small style="color: var(--gray); display: block; margin-top: 0.25rem;">
+                        <strong>Escritor:</strong> Puede crear y editar contenido<br>
+                        <strong>Editor:</strong> Puede editar todo el contenido<br>
+                        <strong>Revisor:</strong> Solo puede ver y comentar
+                    </small>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Enviar Invitación</button>
+                    <a href="{% url 'taller:detail' project.id %}" class="btn btn-outline" style="flex: 1;">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-rellenar el campo de username cuando se selecciona un amigo
+    const friendSelect = document.getElementById('friend-select');
+    const usernameInput = document.getElementById('username');
+
+    if (friendSelect) {
+        friendSelect.addEventListener('change', function() {
+            if (this.value) {
+                usernameInput.value = this.value;
+                usernameInput.focus();
+            }
+        });
+    }
+</script>
+{% endblock %}
+

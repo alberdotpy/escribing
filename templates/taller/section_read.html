@@ -1,0 +1,490 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ section.title }} - {{ project.title }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<style>
+    .read-mode-container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--bg-primary);
+        padding: 3rem;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        min-height: 600px;
+        transition: all var(--transition-slow);
+    }
+
+    .read-mode-content {
+        font-size: 18px;
+        line-height: 1.8;
+        color: var(--text-primary);
+    }
+    
+    .read-mode-content h1,
+    .read-mode-content h2,
+    .read-mode-content h3 {
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .read-mode-content p {
+        margin-bottom: 1.5rem;
+    }
+    
+    .read-mode-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1.5rem 0;
+    }
+    
+    .read-mode-content blockquote {
+        border-left: 4px solid var(--primary-color);
+        padding-left: 1.5rem;
+        margin: 1.5rem 0;
+        font-style: italic;
+        color: var(--text-secondary);
+    }
+    
+    .read-mode-content ul,
+    .read-mode-content ol {
+        margin-bottom: 1.5rem;
+        padding-left: 2rem;
+    }
+    
+    .read-mode-content li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .read-mode-content code {
+        background: var(--bg-secondary);
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        color: var(--text-primary);
+    }
+
+    .read-mode-content pre {
+        background: var(--bg-secondary);
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 1.5rem 0;
+        color: var(--text-primary);
+    }
+    
+    /* Ocultar la toolbar de Quill en modo lectura */
+    .ql-toolbar {
+        display: none !important;
+    }
+    
+    .ql-container {
+        border: none !important;
+    }
+    
+    .ql-editor {
+        padding: 0 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 1400px;">
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'taller:projects' %}" style="color: var(--gray);">Taller</a>
+        <span style="color: var(--gray); margin: 0 0.5rem;">/</span>
+        <a href="{% url 'taller:detail' project.id %}" style="color: var(--gray);">{{ project.title }}</a>
+        <span style="color: var(--gray); margin: 0 0.5rem;">/</span>
+        <span>{{ section.title }}</span>
+    </div>
+
+    <!-- Barra de Herramientas -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-body" style="padding: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin: 0;">📖 Modo Lectura</h2>
+                    <span class="badge" style="background: var(--secondary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.875rem; margin-top: 0.5rem; display: inline-block;">
+                        {{ section.get_section_type_display }}
+                    </span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <!-- Toggle de Autoría -->
+                    <div class="theme-toggle-wrapper" style="margin-right: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-secondary); cursor: pointer;">
+                            <input type="checkbox" id="authorshipToggle" style="display: none;">
+                            <div class="authorship-toggle">
+                                <div class="authorship-toggle-slider">
+                                    <span class="authorship-toggle-icon">👤</span>
+                                </div>
+                            </div>
+                            <span class="hide-mobile">Ver Autoría</span>
+                        </label>
+                    </div>
+
+                    <a href="{% url 'taller:section_detail' project.id section.id %}" class="btn btn-primary">
+                        ✏️ Modo Edición
+                    </a>
+                    <a href="{% url 'taller:detail' project.id %}" class="btn btn-outline">
+                        ← Volver al Proyecto
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leyenda de Colaboradores (visible cuando está activo el modo autoría) -->
+    <div id="authorship-legend" style="display: none; margin-bottom: 1.5rem;">
+        <div class="card">
+            <div class="card-body">
+                <h4 style="margin: 0 0 0.75rem 0; font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
+                    👥 Colaboradores
+                </h4>
+                <div id="collaborators-list" style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                    <!-- Se llenará dinámicamente con JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido en Modo Lectura -->
+    <div class="read-mode-container" id="readModeContainer">
+        <h1 style="margin-top: 0; margin-bottom: 2rem; color: var(--text-color);">{{ section.title }}</h1>
+
+        <div class="read-mode-content">
+            {% if section.content %}
+                <div id="reader-container">{{ section.content|safe }}</div>
+            {% else %}
+                <div style="text-align: center; padding: 4rem 2rem; color: var(--gray);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">📄</div>
+                    <h3>Esta sección está vacía</h3>
+                    <p>Aún no se ha escrito contenido en esta sección.</p>
+                    <a href="{% url 'taller:section_detail' project.id section.id %}" class="btn btn-primary" style="margin-top: 1rem;">
+                        Comenzar a Escribir
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Información de la Sección -->
+        <div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--border-color);">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; font-size: 0.875rem; color: var(--gray);">
+                <div>
+                    <strong style="display: block; color: var(--text-color); margin-bottom: 0.25rem;">Tipo de Sección</strong>
+                    {{ section.get_section_type_display }}
+                </div>
+                <div>
+                    <strong style="display: block; color: var(--text-color); margin-bottom: 0.25rem;">Creada</strong>
+                    {{ section.created_at|date:"d/m/Y H:i" }}
+                </div>
+                <div>
+                    <strong style="display: block; color: var(--text-color); margin-bottom: 0.25rem;">Última Actualización</strong>
+                    {{ section.updated_at|date:"d/m/Y H:i" }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quill JS (solo para renderizar el contenido) -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script>
+    // Registrar formato personalizado para autoría
+    const Inline = Quill.import('blots/inline');
+    class AuthorBlot extends Inline {
+        static create(authorId) {
+            let node = super.create();
+            node.setAttribute('data-author', authorId);
+            return node;
+        }
+
+        static formats(node) {
+            return node.getAttribute('data-author');
+        }
+    }
+    AuthorBlot.blotName = 'author';
+    AuthorBlot.tagName = 'span';
+    AuthorBlot.className = 'author-text';
+    Quill.register(AuthorBlot);
+
+    // Inicializar Quill en modo solo lectura
+    let quill = null;
+    {% if section.content %}
+    quill = new Quill('#reader-container', {
+        theme: 'snow',
+        readOnly: true,
+        modules: {
+            toolbar: false
+        }
+    });
+    {% endif %}
+
+    // ===== SISTEMA DE AUTORÍA =====
+
+    let authorshipMode = false;
+    let collaboratorsData = [];
+
+    const authorshipToggle = document.getElementById('authorshipToggle');
+    const authorshipLegend = document.getElementById('authorship-legend');
+    const collaboratorsList = document.getElementById('collaborators-list');
+    const readModeContainer = document.getElementById('readModeContainer');
+
+    // Cargar datos de autoría
+    async function loadAuthorshipData() {
+        try {
+            const response = await fetch('{% url "taller:get_section_authorship" project.id section.id %}');
+            const data = await response.json();
+
+            collaboratorsData = data.collaborators;
+
+            // Si hay datos de autoría guardados, cargarlos
+            if (data.authorship && data.authorship.ops && quill) {
+                quill.setContents(data.authorship);
+            }
+
+            // Renderizar leyenda de colaboradores
+            renderCollaboratorsLegend();
+
+            // Crear estilos CSS dinámicos para cada autor
+            createAuthorStyles();
+
+        } catch (error) {
+            console.error('Error loading authorship data:', error);
+        }
+    }
+
+    // Crear estilos CSS dinámicos para cada autor
+    function createAuthorStyles() {
+        const oldStyle = document.getElementById('author-styles');
+        if (oldStyle) oldStyle.remove();
+
+        const styleElement = document.createElement('style');
+        styleElement.id = 'author-styles';
+
+        let css = '';
+        collaboratorsData.forEach(collab => {
+            css += `
+                .authorship-active [data-author="${collab.id}"] {
+                    background-color: ${collab.color}30 !important;
+                    border-bottom: 2px solid ${collab.color} !important;
+                    padding: 2px 0;
+                    transition: all 0.3s ease;
+                }
+                .authorship-active [data-author="${collab.id}"]:hover {
+                    background-color: ${collab.color}50 !important;
+                }
+            `;
+        });
+
+        styleElement.textContent = css;
+        document.head.appendChild(styleElement);
+    }
+
+    // Renderizar leyenda de colaboradores
+    function renderCollaboratorsLegend() {
+        collaboratorsList.innerHTML = '';
+
+        collaboratorsData.forEach(collab => {
+            const badge = document.createElement('div');
+            badge.style.cssText = `
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.5rem 0.75rem;
+                background: ${collab.color}15;
+                border: 2px solid ${collab.color};
+                border-radius: var(--radius-lg);
+                font-size: 0.875rem;
+                font-weight: 500;
+            `;
+
+            badge.innerHTML = `
+                <div style="width: 12px; height: 12px; background: ${collab.color}; border-radius: 50%;"></div>
+                <span style="color: var(--text-primary);">${collab.username}</span>
+            `;
+
+            collaboratorsList.appendChild(badge);
+        });
+    }
+
+    // Toggle de modo autoría
+    if (authorshipToggle) {
+        authorshipToggle.addEventListener('change', function() {
+            authorshipMode = this.checked;
+
+            if (authorshipMode) {
+                enableAuthorshipMode();
+            } else {
+                disableAuthorshipMode();
+            }
+        });
+    }
+
+    // Activar modo autoría
+    function enableAuthorshipMode() {
+        authorshipLegend.style.display = 'block';
+
+        // Añadir clase para activar estilos de autoría
+        if (quill) {
+            document.querySelector('.ql-editor').classList.add('authorship-active');
+        }
+        document.querySelector('.authorship-toggle').classList.add('active');
+
+        // Mostrar estadísticas
+        displayAuthorshipStats();
+    }
+
+    // Desactivar modo autoría
+    function disableAuthorshipMode() {
+        authorshipLegend.style.display = 'none';
+
+        // Remover clase de autoría
+        if (quill) {
+            document.querySelector('.ql-editor').classList.remove('authorship-active');
+        }
+        document.querySelector('.authorship-toggle').classList.remove('active');
+
+        // Ocultar estadísticas
+        const statsContainer = document.getElementById('contribution-stats');
+        if (statsContainer) {
+            statsContainer.remove();
+        }
+    }
+
+    // Mostrar estadísticas de autoría
+    function displayAuthorshipStats() {
+        if (!quill) return;
+
+        // Remover estadísticas anteriores si existen
+        const oldStats = document.getElementById('contribution-stats');
+        if (oldStats) oldStats.remove();
+
+        // Analizar el contenido para contar contribuciones
+        const delta = quill.getContents();
+        const contributionMap = {};
+        let totalChars = 0;
+
+        delta.ops.forEach(op => {
+            if (op.insert && typeof op.insert === 'string') {
+                const length = op.insert.length;
+                totalChars += length;
+
+                const authorId = op.attributes && op.attributes.author ? op.attributes.author : null;
+                if (authorId) {
+                    if (!contributionMap[authorId]) {
+                        contributionMap[authorId] = 0;
+                    }
+                    contributionMap[authorId] += length;
+                }
+            }
+        });
+
+        if (totalChars === 0 || Object.keys(contributionMap).length === 0) {
+            alert('ℹ️ No hay datos de autoría disponibles. Escribe y guarda para registrar autoría.');
+            return;
+        }
+
+        // Crear contenedor de estadísticas
+        const statsContainer = document.createElement('div');
+        statsContainer.id = 'contribution-stats';
+        statsContainer.style.cssText = `
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+        `;
+
+        let statsHTML = '<h4 style="margin: 0 0 1rem 0; font-size: 0.9rem; color: var(--text-secondary);">📊 Contribuciones por Usuario</h4>';
+        statsHTML += '<div style="display: grid; gap: 0.75rem;">';
+
+        // Ordenar por número de caracteres
+        const sortedContributions = Object.entries(contributionMap)
+            .sort((a, b) => b[1] - a[1]);
+
+        sortedContributions.forEach(([authorId, charCount]) => {
+            const user = collaboratorsData.find(c => c.id === parseInt(authorId));
+            if (user) {
+                const percentage = (charCount / totalChars * 100).toFixed(1);
+                statsHTML += `
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div style="width: 12px; height: 12px; background: ${user.color}; border-radius: 50%; flex-shrink: 0;"></div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 500; font-size: 0.875rem; color: var(--text-primary);">${user.username}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-tertiary);">${charCount} caracteres (${percentage}%)</div>
+                        </div>
+                        <div style="width: 100px; height: 6px; background: var(--bg-tertiary); border-radius: 3px; overflow: hidden;">
+                            <div style="width: ${percentage}%; height: 100%; background: ${user.color}; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        statsHTML += '</div>';
+        statsContainer.innerHTML = statsHTML;
+
+        // Insertar después de la leyenda
+        authorshipLegend.appendChild(statsContainer);
+    }
+
+    // Cargar datos al iniciar
+    loadAuthorshipData();
+</script>
+
+<style>
+    /* Authorship Toggle Styles */
+    .authorship-toggle {
+        position: relative;
+        width: 50px;
+        height: 26px;
+        background: var(--gray-200);
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        transition: all var(--transition);
+    }
+
+    .authorship-toggle:hover {
+        background: var(--gray-300);
+    }
+
+    .authorship-toggle-slider {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: var(--radius-full);
+        transition: all var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .authorship-toggle.active {
+        background: var(--primary-color);
+    }
+
+    .authorship-toggle.active .authorship-toggle-slider {
+        transform: translateX(24px);
+    }
+
+    .authorship-toggle-icon {
+        transition: all var(--transition);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .hide-mobile {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}
+

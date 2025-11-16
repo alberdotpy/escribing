@@ -1,0 +1,56 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-11-16 19:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# Home page
+msgid "Bienvenido"
+msgstr "Bienvenue"
+
+msgid "Bienvenido a Escribing"
+msgstr "Bienvenue à Escribing"
+
+msgid "Tu plataforma de escritura colaborativa con una experiencia hermosa, segura y fácil de usar."
+msgstr "Votre plateforme d'écriture collaborative avec une expérience belle, sécurisée et facile à utiliser."
+
+msgid "Ir al Perfil"
+msgstr "Aller au Profil"
+
+msgid "Plaza Central"
+msgstr "Place Centrale"
+
+msgid "Comenzar"
+msgstr "Commencer"
+
+msgid "Iniciar Sesión"
+msgstr "Se Connecter"
+
+msgid "Retos de Escritura"
+msgstr "Défis d'Écriture"
+
+msgid "Comparte tus escritos y conecta con otros escritores"
+msgstr "Partagez vos écrits et connectez-vous avec d'autres écrivains"
+
+msgid "Participa en desafíos creativos y mejora tus habilidades"
+msgstr "Participez à des défis créatifs et améliorez vos compétences"
+
+msgid "Taller Colaborativo"
+msgstr "Atelier Collaboratif"
+
+msgid "Crea proyectos y colabora con otros escritores"
+msgstr "Créez des projets et collaborez avec d'autres écrivains"
+

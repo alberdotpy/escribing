@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear Sección - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 800px;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Crear Nueva Sección</h2>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.95;">Proyecto: {{ project.title }}</p>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="title">Título de la Sección</label>
+                    <input type="text" name="title" id="title" class="form-control" placeholder="Ej: Capítulo 1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="section_type">Tipo de Sección</label>
+                    <select name="section_type" id="section_type" class="form-control">
+                        <option value="contenido">Contenido</option>
+                        <option value="personajes">Personajes</option>
+                        <option value="mapas">Mapas</option>
+                        <option value="notas">Notas</option>
+                        <option value="cronologia">Cronología</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="parent">Sección Padre (opcional)</label>
+                    <select name="parent" id="parent" class="form-control">
+                        <option value="">Ninguna (sección principal)</option>
+                        {% for section in sections %}
+                            <option value="{{ section.id }}">{{ section.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <small style="color: var(--gray); display: block; margin-top: 0.25rem;">Selecciona una sección padre para crear una subsección</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">Contenido Inicial (opcional)</label>
+                    <textarea name="content" id="content" class="form-control" rows="6" placeholder="Escribe el contenido inicial..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Crear Sección</button>
+                    <a href="{% url 'taller:detail' project.id %}" class="btn btn-outline" style="flex: 1;">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

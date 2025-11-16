@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block title %}Plaza Central - Escribing{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 1200px;">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <!-- Feed Principal -->
+        <div>
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <h2 style="margin: 0;">Crear Publicación</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'plaza:create_post' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <textarea name="content" class="form-control" rows="4" placeholder="¿Qué estás escribiendo hoy?" required></textarea>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <input type="file" name="image" accept="image/*" class="form-control" style="flex: 1; margin-right: 1rem;">
+                            <button type="submit" class="btn btn-primary">Publicar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Filtros de Contenido -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-body" style="padding: 1rem;">
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <a href="?filter=all" class="btn {% if content_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.5rem 1rem;">
+                            📰 Todo
+                        </a>
+                        <a href="?filter=posts" class="btn {% if content_filter == 'posts' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.5rem 1rem;">
+                            💬 Posts
+                        </a>
+                        <a href="?filter=retos" class="btn {% if content_filter == 'retos' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.5rem 1rem;">
+                            🎯 Retos
+                        </a>
+                        <a href="?filter=participaciones" class="btn {% if content_filter == 'participaciones' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.5rem 1rem;">
+                            📝 Participaciones
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 1.5rem;">📰 Feed de Noticias</h2>
+
+            {% if feed_items %}
+                {% for item in feed_items %}
+                    {% if item.type == 'post' %}
+                    <!-- Post -->
+                    <div class="card" style="margin-bottom: 1.5rem;">
+                        <div class="card-body">
+                            <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                                {% if item.item.author.profile_avatar %}
+                                    <img src="{{ item.item.author.profile_avatar.url }}" alt="{{ item.item.author.username }}" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 1rem; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; margin-right: 1rem; font-weight: bold;">
+                                        {{ item.item.author.username.0|upper }}
+                                    </div>
+                                {% endif %}
+                                <div style="flex: 1;">
+                                    <strong>{{ item.item.author.get_full_name|default:item.item.author.username }}</strong>
+                                    <div style="font-size: 0.875rem; color: var(--gray);">{{ item.item.created_at|timesince }} atrás</div>
+                                </div>
+                                <span class="badge" style="background: var(--primary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem;">
+                                    💬 Post
+                                </span>
+                            </div>
+
+                            <p style="margin-bottom: 1rem; white-space: pre-wrap;">{{ item.item.content }}</p>
+
+                            {% if item.item.image %}
+                                <img src="{{ item.item.image.url }}" alt="Imagen" style="width: 100%; border-radius: 8px; margin-bottom: 1rem;">
+                            {% endif %}
+
+                            <div style="display: flex; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                <form method="post" action="{% url 'plaza:like_post' item.item.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem;">
+                                        {% if user in item.item.likes.all %}❤️{% else %}🤍{% endif %} {{ item.item.total_likes }}
+                                    </button>
+                                </form>
+
+                                <button class="btn btn-outline" style="padding: 0.5rem 1rem;" onclick="document.getElementById('comment-form-{{ item.item.id }}').style.display='block'">
+                                    💬 {{ item.item.comments.count }}
+                                </button>
+                            </div>
+
+                            <!-- Formulario de comentarios -->
+                            <div id="comment-form-{{ item.item.id }}" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                <form method="post" action="{% url 'plaza:add_comment' item.item.id %}">
+                                    {% csrf_token %}
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <input type="text" name="content" class="form-control" placeholder="Escribe un comentario..." required>
+                                        <button type="submit" class="btn btn-primary">Enviar</button>
+                                    </div>
+                                </form>
+
+                                <!-- Mostrar comentarios -->
+                                {% for comment in item.item.comments.all %}
+                                <div style="margin-top: 1rem; padding: 0.75rem; background: var(--bg-color); border-radius: 8px;">
+                                    <strong>{{ comment.author.username }}</strong>
+                                    <span style="font-size: 0.875rem; color: var(--gray); margin-left: 0.5rem;">{{ comment.created_at|timesince }} atrás</span>
+                                    <p style="margin: 0.5rem 0 0 0;">{{ comment.content }}</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% elif item.type == 'challenge' %}
+                    <!-- Reto -->
+                    <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--secondary-color);">
+                        <div class="card-body">
+                            <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                                {% if item.item.created_by.profile_avatar %}
+                                    <img src="{{ item.item.created_by.profile_avatar.url }}" alt="{{ item.item.created_by.username }}" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 1rem; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--secondary-color); color: white; display: flex; align-items: center; justify-content: center; margin-right: 1rem; font-weight: bold;">
+                                        {{ item.item.created_by.username.0|upper }}
+                                    </div>
+                                {% endif %}
+                                <div style="flex: 1;">
+                                    <strong>{{ item.item.created_by.get_full_name|default:item.item.created_by.username }}</strong>
+                                    <div style="font-size: 0.875rem; color: var(--gray);">creó un reto • {{ item.item.created_at|timesince }} atrás</div>
+                                </div>
+                                <span class="badge" style="background: var(--secondary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem;">
+                                    🎯 Reto
+                                </span>
+                            </div>
+
+                            <h3 style="margin: 0 0 0.5rem 0;">
+                                <a href="{% url 'retos:detail' item.item.id %}" style="color: var(--text-color); text-decoration: none;">
+                                    {{ item.item.title }}
+                                </a>
+                            </h3>
+                            <p style="color: var(--gray); margin-bottom: 1rem;">{{ item.item.description|truncatewords:30 }}</p>
+
+                            <!-- Categorías y Tags -->
+                            {% if item.item.categories.all or item.item.tags.all %}
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                                {% for category in item.item.categories.all %}
+                                <span class="badge" style="background: {{ category.color }}; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem;">
+                                    {{ category.name }}
+                                </span>
+                                {% endfor %}
+                                {% for tag in item.item.tags.all %}
+                                <span class="badge" style="background: var(--bg-color); color: var(--text-color); padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; border: 1px solid var(--border-color);">
+                                    #{{ tag.name }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div style="display: flex; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                <span style="font-size: 0.875rem; color: var(--gray);">
+                                    📝 {{ item.item.total_submissions }} participaciones
+                                </span>
+                                <span style="font-size: 0.875rem; color: var(--gray);">
+                                    📊 {{ item.item.get_difficulty_display }}
+                                </span>
+                            </div>
+
+                            <a href="{% url 'retos:detail' item.item.id %}" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">
+                                Ver Reto
+                            </a>
+                        </div>
+                    </div>
+
+                    {% elif item.type == 'submission' %}
+                    <!-- Participación -->
+                    <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--success-color);">
+                        <div class="card-body">
+                            <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                                {% if item.item.author.profile_avatar %}
+                                    <img src="{{ item.item.author.profile_avatar.url }}" alt="{{ item.item.author.username }}" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 1rem; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--success-color); color: white; display: flex; align-items: center; justify-content: center; margin-right: 1rem; font-weight: bold;">
+                                        {{ item.item.author.username.0|upper }}
+                                    </div>
+                                {% endif %}
+                                <div style="flex: 1;">
+                                    <strong>{{ item.item.author.get_full_name|default:item.item.author.username }}</strong>
+                                    <div style="font-size: 0.875rem; color: var(--gray);">participó en un reto • {{ item.item.submitted_at|timesince }} atrás</div>
+                                </div>
+                                <span class="badge" style="background: var(--success-color); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem;">
+                                    📝 Participación
+                                </span>
+                            </div>
+
+                            <h3 style="margin: 0 0 0.5rem 0;">
+                                <a href="{% url 'retos:submission_detail' item.item.id %}" style="color: var(--text-color); text-decoration: none;">
+                                    {{ item.item.title }}
+                                </a>
+                            </h3>
+                            <p style="font-size: 0.875rem; color: var(--gray); margin-bottom: 0.5rem;">
+                                Reto: <a href="{% url 'retos:detail' item.item.challenge.id %}" style="color: var(--primary-color);">{{ item.item.challenge.title }}</a>
+                            </p>
+                            <p style="color: var(--gray); margin-bottom: 1rem;">{{ item.item.content|truncatewords:30|striptags }}</p>
+
+                            <div style="display: flex; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                <span style="font-size: 0.875rem; color: var(--gray);">
+                                    ⭐ {{ item.item.total_votes }} votos
+                                </span>
+                                <span style="font-size: 0.875rem; color: var(--gray);">
+                                    💬 {{ item.item.comments.count }} comentarios
+                                </span>
+                            </div>
+
+                            <a href="{% url 'retos:submission_detail' item.item.id %}" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">
+                                Ver Participación
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <div class="card">
+                    <div class="card-body" style="text-align: center; padding: 3rem;">
+                        <p style="font-size: 1.1rem; color: var(--gray);">No hay contenido aún. ¡Sigue a otros usuarios para ver su actividad!</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <!-- Búsqueda de Amigos -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3 style="margin: 0;">🔍 Buscar Amigos</h3>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="{% url 'plaza:feed' %}">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" name="search" class="form-control" placeholder="Buscar por nombre..." value="{{ search_query }}" required>
+                            <button type="submit" class="btn btn-primary">Buscar</button>
+                        </div>
+                    </form>
+
+                    {% if search_results %}
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                            <h4 style="margin: 0 0 1rem 0; font-size: 0.875rem; color: var(--gray);">Resultados ({{ search_results|length }})</h4>
+                            {% for result_user in search_results %}
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                                <div style="display: flex; align-items: center; flex: 1;">
+                                    {% if result_user.profile_avatar %}
+                                        <img src="{{ result_user.profile_avatar.url }}" alt="{{ result_user.username }}" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 0.75rem; object-fit: cover;">
+                                    {% else %}
+                                        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; font-weight: bold;">
+                                            {{ result_user.username.0|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <strong style="display: block;">{{ result_user.username }}</strong>
+                                        <span style="font-size: 0.875rem; color: var(--gray);">{{ result_user.get_full_name }}</span>
+                                    </div>
+                                </div>
+                                <form method="post" action="{% url 'plaza:follow_user' result_user.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Seguir</button>
+                                </form>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% elif search_query %}
+                        <div style="margin-top: 1rem; padding: 1rem; background: var(--bg-color); border-radius: 8px; text-align: center;">
+                            <p style="margin: 0; color: var(--gray);">No se encontraron usuarios</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sugerencias -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 style="margin: 0;">💡 Sugerencias</h3>
+                </div>
+                <div class="card-body">
+                    {% if suggested_users %}
+                        {% for suggested_user in suggested_users %}
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                            <div style="display: flex; align-items: center;">
+                                {% if suggested_user.profile_avatar %}
+                                    <img src="{{ suggested_user.profile_avatar.url }}" alt="{{ suggested_user.username }}" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 0.75rem; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--secondary-color); color: white; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; font-weight: bold;">
+                                        {{ suggested_user.username.0|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <strong style="display: block;">{{ suggested_user.username }}</strong>
+                                    <span style="font-size: 0.875rem; color: var(--gray);">{{ suggested_user.get_full_name }}</span>
+                                </div>
+                            </div>
+                            <form method="post" action="{% url 'plaza:follow_user' suggested_user.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Seguir</button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--gray); text-align: center;">No hay sugerencias disponibles</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

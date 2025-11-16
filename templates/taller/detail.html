@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }} - Taller{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<style>
+    .project-sidebar {
+        background: var(--bg-primary);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        transition: all var(--transition-slow);
+    }
+
+    .section-item {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--text-primary);
+    }
+
+    .section-item:hover {
+        background: var(--bg-secondary);
+    }
+
+    .section-item.active {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    #editor {
+        height: 500px;
+        background: var(--bg-primary);
+        border-radius: 8px;
+    }
+
+    /* Dark mode adjustments for stats cards */
+    [data-theme="dark"] .stats-card {
+        background: var(--bg-secondary) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 1400px;">
+    <!-- Header del Proyecto -->
+    <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="color: var(--text-primary);">{{ project.title }}</h1>
+                <p style="color: var(--text-secondary); margin: 0.5rem 0;">{{ project.description }}</p>
+                <span class="badge" style="background: var(--primary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.875rem;">
+                    {{ project.get_genre_display }}
+                </span>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                {% if project.owner == user %}
+                <a href="{% url 'taller:edit' project.id %}" class="btn btn-outline">Editar Proyecto</a>
+                <a href="{% url 'taller:invite' project.id %}" class="btn btn-primary">Invitar Colaborador</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 250px 1fr 300px; gap: 2rem;">
+        <!-- Sidebar Izquierdo - Secciones -->
+        <div class="project-sidebar">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 style="margin: 0;">Secciones</h3>
+                <a href="{% url 'taller:create_section' project.id %}" class="btn btn-primary" style="padding: 0.5rem; font-size: 1.2rem; line-height: 1;">+</a>
+            </div>
+            
+            {% if sections %}
+                {% for section in sections %}
+                <div class="section-item" style="cursor: pointer; position: relative; padding-right: 80px;">
+                    <div onclick="window.location.href='{% url 'taller:section_detail' project.id section.id %}'" style="flex: 1;">
+                        <div style="font-weight: 500;">{{ section.title }}</div>
+                        <div style="font-size: 0.875rem; opacity: 0.8;">{{ section.get_section_type_display }}</div>
+                    </div>
+                    <div style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; gap: 0.5rem;">
+                        <a href="{% url 'taller:section_read' project.id section.id %}" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; border-color: var(--success-color); color: var(--success-color);" onclick="event.stopPropagation();" title="Modo Lectura">
+                            📖
+                        </a>
+                        <a href="{% url 'taller:section_detail' project.id section.id %}" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="event.stopPropagation();" title="Editar">
+                            ✏️
+                        </a>
+                    </div>
+                </div>
+                {% if section.subsections.all %}
+                    {% for subsection in section.subsections.all %}
+                    <div class="section-item" style="margin-left: 1rem; cursor: pointer; position: relative; padding-right: 80px;">
+                        <div onclick="window.location.href='{% url 'taller:section_detail' project.id subsection.id %}'" style="flex: 1;">
+                            <div style="font-weight: 500;">{{ subsection.title }}</div>
+                            <div style="font-size: 0.875rem; opacity: 0.8;">{{ subsection.get_section_type_display }}</div>
+                        </div>
+                        <div style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; gap: 0.5rem;">
+                            <a href="{% url 'taller:section_read' project.id subsection.id %}" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; border-color: var(--success-color); color: var(--success-color);" onclick="event.stopPropagation();" title="Modo Lectura">
+                                📖
+                            </a>
+                            <a href="{% url 'taller:section_detail' project.id subsection.id %}" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="event.stopPropagation();" title="Editar">
+                                ✏️
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                {% endfor %}
+            {% else %}
+                <p style="color: var(--text-secondary); font-size: 0.875rem; text-align: center;">No hay secciones aún</p>
+            {% endif %}
+        </div>
+
+        <!-- Área Principal - Editor -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 style="margin: 0;">Vista General del Proyecto</h2>
+                </div>
+                <div class="card-body">
+                    <p style="margin-bottom: 2rem;">Selecciona una sección del menú lateral para comenzar a escribir, o crea una nueva sección.</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        <div class="stats-card" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                            <h3 style="margin: 0 0 0.5rem 0;">📄 Secciones</h3>
+                            <p style="font-size: 2rem; font-weight: bold; margin: 0; color: var(--primary-color);">{{ sections.count }}</p>
+                        </div>
+                        <div class="stats-card" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                            <h3 style="margin: 0 0 0.5rem 0;">👥 Colaboradores</h3>
+                            <p style="font-size: 2rem; font-weight: bold; margin: 0; color: var(--secondary-color);">{{ collaborations.count }}</p>
+                        </div>
+                        <div class="stats-card" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                            <h3 style="margin: 0 0 0.5rem 0;">🎭 Personajes</h3>
+                            <p style="font-size: 2rem; font-weight: bold; margin: 0; color: var(--success-color);">{{ characters.count }}</p>
+                        </div>
+                        <div class="stats-card" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                            <h3 style="margin: 0 0 0.5rem 0;">📅 Última Actualización</h3>
+                            <p style="font-size: 1rem; font-weight: bold; margin: 0; color: var(--text-primary);">{{ project.updated_at|timesince }} atrás</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Derecho - Personajes y Colaboradores -->
+        <div>
+            <!-- Colaboradores -->
+            <div class="project-sidebar" style="margin-bottom: 1.5rem;">
+                <h3 style="margin: 0 0 1rem 0;">Colaboradores</h3>
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; margin-bottom: 0.75rem;">
+                        {% if project.owner.profile_avatar %}
+                            <img src="{{ project.owner.profile_avatar.url }}" alt="{{ project.owner.username }}" style="width: 32px; height: 32px; border-radius: 50%; margin-right: 0.75rem; object-fit: cover;">
+                        {% else %}
+                            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; font-weight: bold; font-size: 0.875rem;">
+                                {{ project.owner.username.0|upper }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <div style="font-weight: 500; color: var(--text-primary);">{{ project.owner.username }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">Propietario</div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% for collab in collaborations %}
+                <div style="display: flex; align-items: center; margin-bottom: 0.75rem;">
+                    {% if collab.user.profile_avatar %}
+                        <img src="{{ collab.user.profile_avatar.url }}" alt="{{ collab.user.username }}" style="width: 32px; height: 32px; border-radius: 50%; margin-right: 0.75rem; object-fit: cover;">
+                    {% else %}
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--secondary-color); color: white; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; font-weight: bold; font-size: 0.875rem;">
+                            {{ collab.user.username.0|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <div style="font-weight: 500; color: var(--text-primary);">{{ collab.user.username }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ collab.get_role_display }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Personajes -->
+            <div class="project-sidebar">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">Personajes</h3>
+                    <a href="{% url 'taller:create_character' project.id %}" class="btn btn-primary" style="padding: 0.5rem; font-size: 1.2rem; line-height: 1;">+</a>
+                </div>
+                
+                {% if characters %}
+                    {% for character in characters %}
+                    <div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                        {% if character.image %}
+                            <img src="{{ character.image.url }}" alt="{{ character.name }}" style="width: 100%; height: 100px; object-fit: cover; border-radius: 8px; margin-bottom: 0.5rem;">
+                        {% endif %}
+                        <div style="font-weight: 500; color: var(--text-primary);">{{ character.name }}</div>
+                        {% if character.role %}
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ character.role }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: var(--text-secondary); font-size: 0.875rem; text-align: center;">No hay personajes aún</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar {{ section.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0; max-width: 800px;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Editar Sección</h2>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.95;">Proyecto: {{ project.title }}</p>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="title">Título de la Sección</label>
+                    <input type="text" name="title" id="title" class="form-control" value="{{ section.title }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="section_type">Tipo de Sección</label>
+                    <select name="section_type" id="section_type" class="form-control">
+                        <option value="contenido" {% if section.section_type == 'contenido' %}selected{% endif %}>Contenido</option>
+                        <option value="personajes" {% if section.section_type == 'personajes' %}selected{% endif %}>Personajes</option>
+                        <option value="mapas" {% if section.section_type == 'mapas' %}selected{% endif %}>Mapas</option>
+                        <option value="notas" {% if section.section_type == 'notas' %}selected{% endif %}>Notas</option>
+                        <option value="cronologia" {% if section.section_type == 'cronologia' %}selected{% endif %}>Cronología</option>
+                        <option value="otro" {% if section.section_type == 'otro' %}selected{% endif %}>Otro</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">Contenido</label>
+                    <textarea name="content" id="content" class="form-control" rows="10">{{ section.content }}</textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Guardar Cambios</button>
+                    <a href="{% url 'taller:section_detail' project.id section.id %}" class="btn btn-outline" style="flex: 1;">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
