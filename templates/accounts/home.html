@@ -1,140 +1,258 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static %}
 
-{% block title %}{% trans "Bienvenido" %} - Escribing{% endblock %}
+{% block title %}Bienvenido - Escribing{% endblock %}
 
 {% block extra_css %}
 <style>
-    .home-hero {
-        text-align: center;
-        max-width: 800px;
-        margin: 0 auto;
-        color: var(--text-primary);
+    /* Ocultar navbar en home para efecto fullscreen */
+    body.home-page {
+        padding-top: 0;
     }
 
-    .home-hero h1 {
-        font-size: 3.5rem;
-        margin-bottom: 1.5rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+    /* Features Section */
+    .features-section {
+        padding: var(--space-5xl) 0;
+        background: var(--bg-primary);
     }
 
-    .home-hero p {
-        font-size: 1.25rem;
-        margin-bottom: 2rem;
-        opacity: 0.95;
-        color: var(--text-secondary);
-    }
-
-    .home-cta {
-        display: flex;
-        gap: 1rem;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-
-    .home-cta .btn {
-        font-size: 1.1rem;
-        padding: 1rem 2rem;
-    }
-
-    .home-features {
-        margin-top: 4rem;
+    .features-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 2rem;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: var(--space-2xl);
+        margin-top: var(--space-3xl);
     }
 
-    .feature-card {
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-color);
-        padding: 2rem;
-        border-radius: 1rem;
-        transition: all var(--transition);
-        box-shadow: var(--shadow);
+    .feature-card-modern {
+        position: relative;
+        background: var(--bg-primary);
+        border: 2px solid var(--border-light);
+        border-radius: var(--radius-xl);
+        padding: var(--space-2xl);
+        transition: all var(--transition-smooth);
+        overflow: hidden;
     }
 
-    .feature-card:hover {
-        transform: translateY(-4px);
-        box-shadow: var(--shadow-lg);
+    .feature-card-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform var(--transition-smooth);
+    }
+
+    .feature-card-modern:hover::before {
+        transform: scaleX(1);
+    }
+
+    .feature-card-modern:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
         border-color: var(--primary-color);
     }
 
-    .feature-card .icon {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
+    .feature-icon {
+        font-size: 3.5rem;
+        margin-bottom: var(--space-lg);
+        display: block;
+        filter: grayscale(0.3);
+        transition: all var(--transition-base);
     }
 
-    .feature-card h3 {
-        margin-bottom: 0.5rem;
+    .feature-card-modern:hover .feature-icon {
+        filter: grayscale(0);
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .feature-card-modern h3 {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        margin-bottom: var(--space-md);
         color: var(--text-primary);
     }
 
-    .feature-card p {
-        opacity: 0.9;
+    .feature-card-modern p {
+        font-family: var(--font-body);
         color: var(--text-secondary);
+        line-height: 1.8;
+        margin-bottom: 0;
     }
 
-    @media (max-width: 768px) {
-        .home-hero h1 {
-            font-size: 2.5rem;
-        }
+    /* About Section */
+    .about-section {
+        padding: var(--space-5xl) 0;
+        background: var(--bg-secondary);
+    }
 
-        .home-hero p {
-            font-size: 1.1rem;
-        }
+    .about-content {
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .about-content h2 {
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 5vw, 3.5rem);
+        margin-bottom: var(--space-xl);
+        color: var(--text-primary);
+    }
+
+    .about-content p {
+        font-family: var(--font-body);
+        font-size: 1.25rem;
+        line-height: 1.9;
+        color: var(--text-secondary);
+        margin-bottom: var(--space-lg);
+    }
+
+    .section-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        text-align: center;
+        margin-bottom: var(--space-2xl);
+        color: var(--text-primary);
+    }
+
+    /* Hero CTA Buttons */
+    .hero-cta .btn {
+        font-size: 1.125rem;
+        padding: 1.125rem 2.5rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .hero-cta .btn-primary {
+        background: white;
+        color: var(--primary-color);
+    }
+
+    .hero-cta .btn-primary:hover {
+        background: var(--accent-color);
+        color: white;
+        transform: translateY(-4px);
+    }
+
+    .hero-cta .btn-outline {
+        border-color: white;
+        color: white;
+    }
+
+    .hero-cta .btn-outline:hover {
+        background: white;
+        color: var(--primary-color);
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="auth-container">
-    <div class="container">
-        <div class="home-hero">
-            <h1>{% trans "Bienvenido a Escribing" %} ✍️</h1>
-            <p>{% trans "Tu plataforma de escritura colaborativa con una experiencia hermosa, segura y fácil de usar." %}</p>
+<!-- Hero Section con Video -->
+<section class="hero">
+    <video class="hero-video" autoplay muted loop playsinline>
+        <source src="{% static 'assets/booshelves.mp4' %}" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
 
-            <div class="home-cta">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'accounts:profile' %}" class="btn btn-primary">
-                        {% trans "Ir al Perfil" %}
-                    </a>
-                    <a href="{% url 'plaza:feed' %}" class="btn btn-outline">
-                        {% trans "Plaza Central" %}
-                    </a>
-                {% else %}
-                    <a href="{% url 'accounts:register' %}" class="btn btn-primary">
-                        {% trans "Comenzar" %}
-                    </a>
-                    <a href="{% url 'accounts:login' %}" class="btn btn-outline">
-                        {% trans "Iniciar Sesión" %}
-                    </a>
-                {% endif %}
+    <div class="hero-content">
+        <h1 class="hero-title slide-up">
+            Escribing
+        </h1>
+        <p class="hero-subtitle slide-up delay-1">
+            Donde las palabras cobran vida y las historias se entrelazan
+        </p>
+        <p class="hero-subtitle slide-up delay-2" style="font-size: 1.125rem; font-style: normal;">
+            Tu plataforma literaria para escribir, compartir y colaborar
+        </p>
+
+        <div class="hero-cta slide-up delay-3">
+            {% if user.is_authenticated %}
+                <a href="{% url 'accounts:profile' %}" class="btn btn-primary btn-lg">
+                    Mi Perfil
+                </a>
+                <a href="{% url 'plaza:feed' %}" class="btn btn-outline btn-lg">
+                    Plaza Central
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">
+                    Comenzar a Escribir
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-lg">
+                    Iniciar Sesión
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="scroll-indicator"></div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">Explora Nuestro Universo Literario</h2>
+
+        <div class="features-grid">
+            <div class="feature-card-modern fade-in delay-1">
+                <span class="feature-icon">📰</span>
+                <h3>Plaza Central</h3>
+                <p>Un espacio vibrante donde escritores comparten sus creaciones, reciben feedback y construyen una comunidad literaria activa.</p>
             </div>
 
-            <div class="home-features">
-                <div class="feature-card">
-                    <div class="icon">📰</div>
-                    <h3>{% trans "Plaza Central" %}</h3>
-                    <p>{% trans "Comparte tus escritos y conecta con otros escritores" %}</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">🎯</div>
-                    <h3>{% trans "Retos de Escritura" %}</h3>
-                    <p>{% trans "Participa en desafíos creativos y mejora tus habilidades" %}</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">✍️</div>
-                    <h3>{% trans "Taller Colaborativo" %}</h3>
-                    <p>{% trans "Crea proyectos y colabora con otros escritores" %}</p>
-                </div>
+            <div class="feature-card-modern fade-in delay-2">
+                <span class="feature-icon">🎯</span>
+                <h3>Retos de Escritura</h3>
+                <p>Desafía tu creatividad con retos oficiales y de la comunidad. Mejora tus habilidades y descubre nuevos estilos literarios.</p>
+            </div>
+
+            <div class="feature-card-modern fade-in delay-3">
+                <span class="feature-icon">✍️</span>
+                <h3>Taller Colaborativo</h3>
+                <p>Crea proyectos literarios colaborativos. Escribe con otros autores y observa cómo cada palabra cobra vida con colores únicos.</p>
             </div>
         </div>
     </div>
-</div>
+</section>
+
+<!-- About Section -->
+<section class="about-section">
+    <div class="container">
+        <div class="about-content">
+            <h2>Una Plataforma Pensada para Escritores</h2>
+            <p class="pull-quote">
+                Escribing es más que una plataforma de escritura. Es un ecosistema literario donde cada palabra cuenta, cada historia importa y cada escritor encuentra su voz.
+            </p>
+            <p>
+                Con herramientas modernas de edición, seguimiento de autoría por colores, y una comunidad apasionada, Escribing te ofrece todo lo que necesitas para dar vida a tus historias.
+            </p>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Añadir clase al body para estilos específicos
+    document.body.classList.add('home-page');
+
+    // Intersection Observer para animaciones al scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-in, .slide-up').forEach(el => {
+        observer.observe(el);
+    });
+</script>
 {% endblock %}
 

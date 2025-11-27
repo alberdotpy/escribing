@@ -2,18 +2,144 @@
 
 {% block title %}Perfil - {{ user.get_full_name }}{% endblock %}
 
+{% block extra_css %}
+<style>
+    .profile-header-modern {
+        background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        padding: 3rem 0 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .profile-header-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .profile-avatar-modern {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .profile-avatar-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: bold;
+        color: var(--primary-color);
+        border: 4px solid white;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .profile-info-header {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .profile-info-header h1 {
+        color: white;
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+    }
+
+    .profile-info-header p {
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+        font-size: 1.125rem;
+    }
+
+    .profile-edit-btn {
+        margin-left: auto;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .info-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        transition: all var(--transition-base);
+    }
+
+    .info-card:hover {
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-color);
+    }
+
+    .info-card-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-card-value {
+        font-size: 1.125rem;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+    }
+
+    .bio-card {
+        grid-column: 1 / -1;
+    }
+
+    .bio-card .info-card-value {
+        line-height: 1.8;
+        white-space: pre-wrap;
+    }
+
+    @media (max-width: 768px) {
+        .profile-header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .profile-edit-btn {
+            margin-left: 0;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="profile-header">
+<div class="profile-header-modern">
     <div class="container">
-        {% if user.profile_avatar %}
-            <img src="{{ user.profile_avatar.url }}" alt="{{ user.get_full_name }}" class="profile-avatar-large">
-        {% else %}
-            <div class="profile-avatar-large" style="background: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--primary-color);">
-                {{ user.username.0|upper }}
+        <div class="profile-header-content">
+            {% if user.profile_avatar %}
+                <img src="{{ user.profile_avatar.url }}" alt="{{ user.get_full_name }}" class="profile-avatar-modern">
+            {% else %}
+                <div class="profile-avatar-placeholder">
+                    {{ user.username.0|upper }}
+                </div>
+            {% endif %}
+
+            <div class="profile-info-header">
+                <h1>{{ user.get_full_name }}</h1>
+                <p>@{{ user.username }}</p>
             </div>
-        {% endif %}
-        <h1 style="margin-bottom: 0.5rem;">{{ user.get_full_name }}</h1>
-        <p style="opacity: 0.95;">@{{ user.username }}</p>
+
+            <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary profile-edit-btn">
+                ✏️ Editar Perfil
+            </a>
+        </div>
     </div>
 </div>
 
@@ -72,80 +198,70 @@
 
     <!-- Tab: Información del Perfil -->
     <div id="content-info" class="tab-content active">
-        <div class="profile-info">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                <h2 style="margin: 0;">Información del Perfil</h2>
-                <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary">Editar Perfil</a>
+        <h2 style="margin-bottom: 1.5rem;">Información del Perfil</h2>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-card-label">📧 Email</div>
+                <div class="info-card-value">{{ user.email }}</div>
             </div>
 
-            <div class="profile-field">
-                <div class="profile-field-label">Email</div>
-                <div class="profile-field-value">{{ user.email }}</div>
-            </div>
-
-            <div class="profile-field">
-                <div class="profile-field-label">Nombre de Usuario</div>
-                <div class="profile-field-value">{{ user.username }}</div>
+            <div class="info-card">
+                <div class="info-card-label">👤 Nombre de Usuario</div>
+                <div class="info-card-value">@{{ user.username }}</div>
             </div>
 
             {% if user.first_name or user.last_name %}
-            <div class="profile-field">
-                <div class="profile-field-label">Nombre Completo</div>
-                <div class="profile-field-value">{{ user.get_full_name }}</div>
+            <div class="info-card">
+                <div class="info-card-label">✍️ Nombre Completo</div>
+                <div class="info-card-value">{{ user.get_full_name }}</div>
             </div>
             {% endif %}
 
             {% if user.birth_date %}
-            <div class="profile-field">
-                <div class="profile-field-label">Fecha de Nacimiento</div>
-                <div class="profile-field-value">{{ user.birth_date|date:"d/m/Y" }}</div>
+            <div class="info-card">
+                <div class="info-card-label">🎂 Fecha de Nacimiento</div>
+                <div class="info-card-value">{{ user.birth_date|date:"d/m/Y" }}</div>
             </div>
             {% endif %}
 
             {% if user.country %}
-            <div class="profile-field">
-                <div class="profile-field-label">País</div>
-                <div class="profile-field-value">{{ user.country }}</div>
+            <div class="info-card">
+                <div class="info-card-label">🌍 País</div>
+                <div class="info-card-value">{{ user.country }}</div>
             </div>
             {% endif %}
 
             {% if user.city %}
-            <div class="profile-field">
-                <div class="profile-field-label">Ciudad</div>
-                <div class="profile-field-value">{{ user.city }}</div>
-            </div>
-            {% endif %}
-
-            {% if user.language %}
-            <div class="profile-field">
-                <div class="profile-field-label">Idioma</div>
-                <div class="profile-field-value">{{ user.get_language_display|default:user.language }}</div>
+            <div class="info-card">
+                <div class="info-card-label">🏙️ Ciudad</div>
+                <div class="info-card-value">{{ user.city }}</div>
             </div>
             {% endif %}
 
             {% if user.phone_number %}
-            <div class="profile-field">
-                <div class="profile-field-label">Teléfono</div>
-                <div class="profile-field-value">{{ user.phone_number }}</div>
+            <div class="info-card">
+                <div class="info-card-label">📱 Teléfono</div>
+                <div class="info-card-value">{{ user.phone_number }}</div>
+            </div>
+            {% endif %}
+
+            <div class="info-card">
+                <div class="info-card-label">📅 Miembro Desde</div>
+                <div class="info-card-value">{{ user.date_joined|date:"d/m/Y" }}</div>
+            </div>
+
+            {% if user.last_login %}
+            <div class="info-card">
+                <div class="info-card-label">🕐 Último Acceso</div>
+                <div class="info-card-value">{{ user.last_login|date:"d/m/Y H:i" }}</div>
             </div>
             {% endif %}
 
             {% if user.bio %}
-            <div class="profile-field">
-                <div class="profile-field-label">Biografía</div>
-                <div class="profile-field-value">{{ user.bio }}</div>
-            </div>
-            {% endif %}
-
-            <div class="profile-field">
-                <div class="profile-field-label">Miembro Desde</div>
-                <div class="profile-field-value">{{ user.date_joined|date:"d/m/Y" }}</div>
-            </div>
-
-            {% if user.last_login %}
-            <div class="profile-field">
-                <div class="profile-field-label">Último Acceso</div>
-                <div class="profile-field-value">{{ user.last_login|date:"d/m/Y H:i" }}</div>
+            <div class="info-card bio-card">
+                <div class="info-card-label">📝 Biografía</div>
+                <div class="info-card-value">{{ user.bio }}</div>
             </div>
             {% endif %}
         </div>

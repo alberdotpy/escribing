@@ -14,11 +14,11 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="navbar-brand">
-                <a href="{% url 'home' %}">✍️ Escribing</a>
-            </div>
+    <nav class="navbar" id="mainNavbar">
+        <div class="navbar-container">
+            <a href="{% url 'home' %}" class="navbar-brand">
+                Escribing
+            </a>
 
             <!-- Mobile Menu Toggle -->
             <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
@@ -26,101 +26,56 @@
             </button>
 
             <!-- Navigation Menu -->
-            <div class="navbar-menu" id="navbarMenu">
+            <ul class="navbar-menu" id="navbarMenu">
                 {% if user.is_authenticated %}
-                    <a href="{% url 'plaza:feed' %}" class="nav-link {% if request.resolver_match.url_name == 'feed' %}active{% endif %}">
-                        <span class="hide-mobile">📰</span> Plaza
-                    </a>
-                    <a href="{% url 'retos:list' %}" class="nav-link {% if 'retos' in request.path %}active{% endif %}">
-                        <span class="hide-mobile">🎯</span> Retos
-                    </a>
-                    <a href="{% url 'taller:projects' %}" class="nav-link {% if 'taller' in request.path %}active{% endif %}">
-                        <span class="hide-mobile">📚</span> Taller
-                    </a>
+                    <li>
+                        <a href="{% url 'plaza:feed' %}" {% if request.resolver_match.url_name == 'feed' %}class="active"{% endif %}>
+                            📰 Plaza
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'retos:list' %}" {% if 'retos' in request.path %}class="active"{% endif %}>
+                            🎯 Retos
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'taller:projects' %}" {% if 'taller' in request.path %}class="active"{% endif %}>
+                            📚 Taller
+                        </a>
+                    </li>
 
-                    <!-- Language Selector -->
-                    <div class="language-selector">
-                        <button class="language-btn" id="languageBtn" aria-label="Change language">
-                            <span id="currentLangFlag">🌐</span>
-                        </button>
-                        <div class="language-dropdown" id="languageDropdown">
-                            <form action="{% url 'set_language' %}" method="post" id="languageForm">
-                                {% csrf_token %}
-                                <input name="next" type="hidden" value="{{ request.path }}">
-                                <button type="submit" name="language" value="es" class="language-option">
-                                    🇪🇸 Español
-                                </button>
-                                <button type="submit" name="language" value="en" class="language-option">
-                                    🇬🇧 English
-                                </button>
-                                <button type="submit" name="language" value="fr" class="language-option">
-                                    🇫🇷 Français
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+                    <li>
+                        <!-- Theme Toggle -->
+                        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"></button>
+                    </li>
 
-                    <!-- Theme Toggle -->
-                    <div class="theme-toggle-wrapper">
-                        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-                            <span class="theme-toggle-slider">
-                                <span class="theme-toggle-icon" id="themeIcon">☀️</span>
-                            </span>
-                        </button>
-                    </div>
-
-                    <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-                        {% if user.profile_avatar %}
-                            <img src="{{ user.profile_avatar.url }}" alt="Avatar" class="nav-avatar">
-                        {% else %}
-                            <div class="avatar avatar-sm">
-                                <div class="avatar-placeholder">{{ user.username.0|upper }}</div>
-                            </div>
-                        {% endif %}
-                        <span class="hide-mobile">{{ user.get_short_name }}</span>
-                    </a>
-                    <form method="post" action="{% url 'accounts:logout' %}" style="display: inline; margin: 0;">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-ghost btn-sm">
-                            <span class="hide-mobile">🚪</span> Salir
-                        </button>
-                    </form>
+                    <li>
+                        <a href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
+                            👤 {{ user.get_short_name }}
+                        </a>
+                    </li>
+                    <li>
+                        <form method="post" action="{% url 'accounts:logout' %}" style="display: inline; margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-ghost btn-sm">
+                                🚪 Salir
+                            </button>
+                        </form>
+                    </li>
                 {% else %}
-                    <!-- Language Selector for non-authenticated users -->
-                    <div class="language-selector">
-                        <button class="language-btn" id="languageBtn" aria-label="Change language">
-                            <span id="currentLangFlag">🌐</span>
-                        </button>
-                        <div class="language-dropdown" id="languageDropdown">
-                            <form action="{% url 'set_language' %}" method="post" id="languageForm">
-                                {% csrf_token %}
-                                <input name="next" type="hidden" value="{{ request.path }}">
-                                <button type="submit" name="language" value="es" class="language-option">
-                                    🇪🇸 Español
-                                </button>
-                                <button type="submit" name="language" value="en" class="language-option">
-                                    🇬🇧 English
-                                </button>
-                                <button type="submit" name="language" value="fr" class="language-option">
-                                    🇫🇷 Français
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+                    <li>
+                        <!-- Theme Toggle for non-authenticated users -->
+                        <button class="theme-toggle" id="themeToggle2" aria-label="Toggle theme"></button>
+                    </li>
 
-                    <!-- Theme Toggle for non-authenticated users -->
-                    <div class="theme-toggle-wrapper">
-                        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-                            <span class="theme-toggle-slider">
-                                <span class="theme-toggle-icon" id="themeIcon">☀️</span>
-                            </span>
-                        </button>
-                    </div>
-
-                    <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm">Iniciar Sesión</a>
-                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Registrarse</a>
+                    <li>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm">Iniciar Sesión</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Registrarse</a>
+                    </li>
                 {% endif %}
-            </div>
+            </ul>
         </div>
     </nav>
 
@@ -215,36 +170,7 @@
             });
         }
 
-        // Language Selector
-        const languageBtn = document.getElementById('languageBtn');
-        const languageDropdown = document.getElementById('languageDropdown');
-        const currentLangFlag = document.getElementById('currentLangFlag');
 
-        // Set current language flag
-        const currentLang = '{{ LANGUAGE_CODE }}';
-        const langFlags = {
-            'es': '🇪🇸',
-            'en': '🇬🇧',
-            'fr': '🇫🇷'
-        };
-        if (currentLangFlag && langFlags[currentLang]) {
-            currentLangFlag.textContent = langFlags[currentLang];
-        }
-
-        // Toggle language dropdown
-        if (languageBtn && languageDropdown) {
-            languageBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                languageDropdown.classList.toggle('show');
-            });
-
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function(e) {
-                if (!languageBtn.contains(e.target) && !languageDropdown.contains(e.target)) {
-                    languageDropdown.classList.remove('show');
-                }
-            });
-        }
 
         // Mobile menu toggle
         const mobileMenuToggle = document.getElementById('mobileMenuToggle');
@@ -284,6 +210,32 @@
                 }, 5000);
             });
         });
+
+        // Navbar scroll effect
+        const navbar = document.getElementById('mainNavbar');
+        let lastScroll = 0;
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+
+            if (currentScroll > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            lastScroll = currentScroll;
+        });
+
+        // Handle second theme toggle for non-authenticated users
+        const themeToggle2 = document.getElementById('themeToggle2');
+        if (themeToggle2) {
+            themeToggle2.addEventListener('click', function() {
+                const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                applyTheme(newTheme);
+            });
+        }
     </script>
 
     {% block extra_js %}{% endblock %}

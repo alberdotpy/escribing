@@ -27,7 +27,6 @@ urlpatterns = [
     path('plaza/', include('plaza.urls')),
     path('retos/', include('retos.urls')),
     path('taller/', include('taller.urls')),
-    path('i18n/', include('django.conf.urls.i18n')),  # Para cambio de idioma
 ]
 
 # Serve media files in development
